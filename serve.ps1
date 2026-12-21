@@ -174,6 +174,26 @@ try {
                     $bytes = [System.Text.Encoding]::UTF8.GetBytes('Forbidden')
                     $res.ContentType = 'text/plain; charset=utf-8'
                 }
+                elseif (Test-Path -LiteralPath $full -PathType Container) {
+                    if (-not $path.EndsWith('/')) {
+                        # /label-lens -> /label-lens/ so relative URLs resolve.
+                        $status = 301
+                        $res.Headers['Location'] = $path + '/'
+                        $bytes = [byte[]]@()
+                    }
+                    else {
+                        $full = Join-Path $full 'index.html'
+                        if (Test-Path -LiteralPath $full -PathType Leaf) {
+                            $bytes = [System.IO.File]::ReadAllBytes($full)
+                            $res.ContentType = 'text/html; charset=utf-8'
+                        }
+                        else {
+                            $status = 404
+                            $bytes = [System.Text.Encoding]::UTF8.GetBytes("Not found: $path")
+                            $res.ContentType = 'text/plain; charset=utf-8'
+                        }
+                    }
+                }
                 elseif (-not (Test-Path -LiteralPath $full -PathType Leaf)) {
                     $status = 404
                     $bytes = [System.Text.Encoding]::UTF8.GetBytes("Not found: $path")

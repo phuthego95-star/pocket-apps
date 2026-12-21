@@ -5,8 +5,9 @@
  * no cross-origin requests to cache.
  */
 
-var SHELL_CACHE = "supplementcheck-shell-v1";
-var RUNTIME_CACHE = "supplementcheck-runtime-v1";
+var SHELL_CACHE = "supplementcheck-shell-v3";
+var RUNTIME_CACHE = "supplementcheck-runtime-v3";
+var CACHE_PREFIX = "supplementcheck-";
 var MAX_RUNTIME_ENTRIES = 40;
 
 var SHELL = [
@@ -40,7 +41,15 @@ self.addEventListener("activate", function (event) {
       .then(function (keys) {
         return Promise.all(
           keys
-            .filter(function (k) { return k !== SHELL_CACHE && k !== RUNTIME_CACHE; })
+            .filter(function (k) {
+              /* Several apps can share one origin when they are hosted
+               * together; only clear caches that belong to this app. */
+              return (
+                k !== SHELL_CACHE &&
+                k !== RUNTIME_CACHE &&
+                k.indexOf(CACHE_PREFIX) === 0
+              );
+            })
             .map(function (k) { return caches.delete(k); })
         );
       })

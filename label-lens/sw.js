@@ -9,8 +9,9 @@
  * Facts requests pass straight through — the app has its own localStorage
  * cache and in-flight sharing.
  */
-var SHELL_CACHE = "labellens-shell-v2";
-var RUNTIME_CACHE = "labellens-runtime-v2";
+var SHELL_CACHE = "labellens-shell-v3";
+var RUNTIME_CACHE = "labellens-runtime-v3";
+var CACHE_PREFIX = "labellens-";
 var MAX_RUNTIME_ENTRIES = 60;
 
 var SHELL = [
@@ -51,7 +52,13 @@ self.addEventListener("activate", function (event) {
         return Promise.all(
           keys
             .filter(function (k) {
-              return k !== SHELL_CACHE && k !== RUNTIME_CACHE;
+              /* Several apps can share one origin when they are hosted
+               * together; only clear caches that belong to this app. */
+              return (
+                k !== SHELL_CACHE &&
+                k !== RUNTIME_CACHE &&
+                k.indexOf(CACHE_PREFIX) === 0
+              );
             })
             .map(function (k) {
               return caches.delete(k);
