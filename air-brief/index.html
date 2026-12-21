@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b7a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Air Brief">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Air Brief — should I go outside?</title>
+<meta name="description" content="One outdoor verdict for your ZIP: US AQI, fine particles, heat index and UV, with the reasons. Runs in your browser, no account or API key.">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 12h14a4 4 0 1 0-4-4' fill='none' stroke='%230f6b7a' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M4 17h19a3.5 3.5 0 1 1-3.5 3.5' fill='none' stroke='%230f6b7a' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M4 22h8' stroke='%230f6b7a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand" href="#/" aria-label="Air Brief home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M3.5 11.5h14.5a4.2 4.2 0 1 0-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M3.5 17h19.5a3.7 3.7 0 1 1-3.7 3.7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M3.5 22.5h8.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+    </svg>
+    <span>Air<em>Brief</em></span>
+  </a>
+  <nav class="head-tools" aria-label="Main">
+    <a class="link-quiet" href="#/about">How this works</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============================== TODAY ============================== -->
+  <section id="view-today">
+    <div class="wrap">
+      <div class="hero air-hero">
+        <p class="eyebrow">Air, heat and sun — one verdict</p>
+        <h1>Should I go outside?</h1>
+        <p class="lede">
+          One answer for the next hour, with the reasons: US AQI, fine particles, heat index and UV
+          for your ZIP. No account, no API key, no tracking.
+        </p>
+      </div>
+
+      <section class="card location-card" id="location-card" aria-label="Location">
+        <div class="location-summary" id="location-summary" hidden>
+          <div class="loc-place">
+            <span class="loc-kicker">Brief for</span>
+            <span class="loc-label" id="place-label"></span>
+            <span class="loc-note small muted" id="loc-note"></span>
+          </div>
+          <div class="loc-actions">
+            <button class="btn btn-ghost btn-small" type="button" id="refresh-btn">Refresh</button>
+            <button class="btn btn-ghost btn-small" type="button" id="change-btn">Change location</button>
+          </div>
+        </div>
+
+        <form class="zip-form" id="zip-form" autocomplete="off" novalidate>
+          <label class="field" for="zip-input">
+            <span class="field-label">US ZIP code</span>
+            <input id="zip-input" name="zip" type="text" inputmode="numeric" autocomplete="postal-code"
+                   maxlength="10" placeholder="90210" aria-describedby="loc-error">
+          </label>
+          <button class="btn" type="submit" id="zip-submit">Show the brief</button>
+          <button class="btn btn-ghost" type="button" id="geo-btn">Use my location</button>
+        </form>
+        <p class="field-error" id="loc-error" role="alert" hidden></p>
+        <p class="hint small loc-hint" id="loc-hint">
+          ZIP lookup by zippopotam.us; air and weather by Open-Meteo. Your location is remembered on
+          this device only. <a href="#/about">How the verdict works</a>.
+        </p>
+      </section>
+
+      <div id="brief-root" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============================== ABOUT ============================== -->
+  <section id="view-about" hidden>
+    <div class="wrap about">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> How this works</div>
+      <h1 class="page-title">One verdict, and the reasons behind it</h1>
+      <p class="lede">
+        Air Brief combines three things that decide whether an outdoor run or walk is a good idea
+        right now: the air, the heat and the sun. It picks the strongest concern, states it plainly,
+        and shows every rule that fired.
+      </p>
+
+      <h2>The verdict rules</h2>
+      <p>
+        Rules are checked in this order. The most serious fired rule sets the headline; every fired
+        rule appears in the reasons list, so a hot, dirty afternoon does not hide either problem.
+      </p>
+      <div class="rule-list">
+        <div class="rule"><span class="badge i">Stay inside</span><p><b>US AQI above 200.</b> The air is hazardous. Keep outdoor time to a minimum and move exercise indoors.</p></div>
+        <div class="rule"><span class="badge i">Move it indoors</span><p><b>US AQI 151–200.</b> The air is unhealthy for everyone. Skip the outdoor workout, or keep it very short and easy.</p></div>
+        <div class="rule"><span class="badge ii">Shorten it</span><p><b>US AQI 101–150.</b> Unhealthy for sensitive groups. Keep hard efforts short and consider moving them indoors.</p></div>
+        <div class="rule"><span class="badge i">Move it indoors</span><p><b>Heat index 103°F or higher.</b> The heat index is in the danger range. Exercise indoors or wait for a cooler hour.</p></div>
+        <div class="rule"><span class="badge ii">Cover up or wait</span><p><b>UV index 8 or higher.</b> Very high UV. Untanned skin can burn in about 15–25 minutes; go earlier or later and cover up.</p></div>
+        <div class="rule"><span class="badge ii">Fine with care</span><p><b>US AQI 51–100.</b> Moderate air. Most people are fine; sensitive groups should watch for symptoms on hard efforts.</p></div>
+        <div class="rule"><span class="badge ii">Fine with care</span><p><b>Heat index 90–102°F.</b> The air is okay but it is hot. Go early, carry water, and cut the effort short if you feel it.</p></div>
+        <div class="rule"><span class="badge iii">Good to go</span><p><b>AQI 50 or lower, heat index below 90°F, UV below 8.</b> A normal outdoor session is fine.</p></div>
+      </div>
+
+      <h2>What US AQI means</h2>
+      <p>
+        The US Air Quality Index runs from 0 to 500. The app uses the AQI value supplied by Open-Meteo
+        and the EPA category names and boundaries, without inventing health claims of its own.
+      </p>
+      <table class="aqi-table">
+        <thead><tr><th>AQI</th><th>Category</th><th>What the app does</th></tr></thead>
+        <tbody>
+          <tr><td>0–50</td><td class="aq-good">Good</td><td>Good to go, unless heat or UV fires.</td></tr>
+          <tr><td>51–100</td><td class="aq-moderate">Moderate</td><td>Fine with care for sensitive groups.</td></tr>
+          <tr><td>101–150</td><td class="aq-usg">Unhealthy for sensitive groups</td><td>Shorten it.</td></tr>
+          <tr><td>151–200</td><td class="aq-unhealthy">Unhealthy</td><td>Move it indoors.</td></tr>
+          <tr><td>201–300</td><td class="aq-very">Very unhealthy</td><td>Stay inside.</td></tr>
+          <tr><td>301+</td><td class="aq-hazard">Hazardous</td><td>Stay inside.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Heat index and UV</h2>
+      <p>
+        The heat index is calculated from the forecast temperature and relative humidity with the
+        National Weather Service's Rothfusz regression, including its low- and high-humidity
+        adjustments. It is a shade value: direct sun can feel considerably hotter. UV comes from the
+        Open-Meteo forecast; the UV index scale runs from low (0–2) through moderate (3–5),
+        high (6–7), very high (8–10) and extreme (11+).
+      </p>
+
+      <h2>Where the data comes from</h2>
+      <ul class="tight">
+        <li><a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener" target="_blank">Open-Meteo air-quality API</a> for US AQI, PM2.5, PM10, ozone and nitrogen dioxide. It is a modelled forecast (CAMS), not a reading from a monitor on your street.</li>
+        <li><a href="https://open-meteo.com/en/docs" rel="noopener" target="_blank">Open-Meteo forecast API</a> for temperature, humidity, apparent temperature, UV and the next two days.</li>
+        <li><a href="https://zippopotam.us/" rel="noopener" target="_blank">zippopotam.us</a> for ZIP code to place and coordinates. A small built-in list of major ZIPs keeps common places working if that service is unavailable.</li>
+        <li><a href="https://www.airnow.gov/aqi/aqi-basics/" rel="noopener" target="_blank">EPA AQI basics</a> for the category names and boundaries.</li>
+      </ul>
+      <p class="small muted">
+        The forecast is cached on this device for 20 minutes by rounded coordinates. After that the
+        app shows the saved brief with its timestamp and a Refresh button instead of silently
+        pretending it is current.
+      </p>
+
+      <h2>What this app cannot tell you</h2>
+      <ul class="tight">
+        <li><b>Indoor air.</b> A closed room, a kitchen, a garage and a gym have their own air. The outdoor AQI says nothing about them.</li>
+        <li><b>Pollen and mold.</b> Neither is in this forecast. Allergy sufferers need a pollen source and their own symptoms.</li>
+        <li><b>Street-level pollution.</b> A city-wide model can miss a busy road, a fire, or a valley trapping smoke. Local monitors and your senses can disagree with it.</li>
+        <li><b>The source of the smoke.</b> When fine particles dominate, the pattern is consistent with wildfire or wood smoke, but this app cannot detect a fire. Check your local air district for smoke advisories.</li>
+        <li><b>Official alerts.</b> It does not replace AirNow, weather alerts or local health guidance.</li>
+        <li><b>Your personal risk.</b> Asthma, heart disease, pregnancy, age and medication change what a given AQI means for you. The verdict is general, not medical advice.</li>
+      </ul>
+
+      <h2>Privacy and offline</h2>
+      <p>
+        No account, no analytics, no tracking, no API key. The app talks only to zippopotam.us and
+        Open-Meteo. Your last location, the ZIP lookup cache and the last brief are stored in this
+        browser's <code>localStorage</code>; nothing is sent anywhere else. The app shell is
+        precached by a service worker, so the last brief opens offline.
+      </p>
+
+      <p class="callout warn">
+        <strong>Forecast, not a measurement. Not medical advice.</strong> Air Brief is an
+        educational outdoor-conditions reader. If you have a heart or lung condition, are pregnant,
+        or are responsible for a child or an older adult, follow the guidance you have been given
+        and your own symptoms rather than a headline here.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>Forecast data from Open-Meteo. Runs on this device; no accounts, no tracking.</p>
+    <p class="small">A verdict about the next hour, not a medical assessment.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/aqi.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5d3f7d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Supplement Check">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Supplement Check — what the label is not telling you</title>
+<meta name="description" content="Paste a Supplement Facts panel and see proprietary blends, stimulants, withdrawn ingredients and nutrient doses above the Daily Value or upper limit. Runs entirely on your device.">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 5c6 5 8 11 0 21-8-10-6-16 0-21z' fill='none' stroke='%235d3f7d' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M16 9v15' stroke='%235d3f7d' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand" href="#/" aria-label="Supplement Check home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 4.5c6.4 5.2 8.6 11.6 0 22.5-8.6-10.9-6.4-17.3 0-22.5z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M16 9v15" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+    </svg>
+    <span>Supplement<em>Check</em></span>
+  </a>
+  <nav class="head-tools" aria-label="Main">
+    <a class="link-quiet" href="#/kb">Knowledge base</a>
+    <a class="link-quiet" href="#/about">About</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============================== HOME ============================== -->
+  <section id="view-home">
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">US supplements, read against the label's gaps</p>
+        <h1>What the label is not telling you.</h1>
+        <p class="lede">
+          Supplements are legal to sell without proof they work. Paste a Supplement Facts panel and
+          Supplement Check shows the hidden doses, the ingredients worth a second look and the limits
+          being passed — in plain language, with the reasons.
+        </p>
+      </div>
+
+      <div class="lab-grid">
+        <form class="card" id="analyse-form" autocomplete="off" novalidate>
+          <h2>Read a label</h2>
+          <p class="hint">Copy the Supplement Facts panel or ingredient list from the bottle. Amounts are what make it readable.</p>
+          <div class="example-row">
+            <span class="example-label">Try an example:</span>
+            <button class="chip" type="button" id="example-pre">Pre-workout blend</button>
+            <button class="chip" type="button" id="example-greens">Greens powder</button>
+          </div>
+          <label class="field" for="label-input">
+            <span class="field-label">Supplement Facts or ingredient list</span>
+            <textarea id="label-input" class="paste-area" spellcheck="false" placeholder="Supplement Facts&#10;Serving Size: 1 Scoop (14 g)&#10;&#10;Vitamin C 500 mg 556%&#10;Proprietary Blend 6,500 mg&#10;Beta-Alanine, Citrulline Malate, Caffeine Anhydrous&#10;&#10;Other Ingredients: Citric Acid, Natural Flavors"></textarea>
+          </label>
+          <p class="field-error" id="label-error" role="alert" hidden></p>
+          <label class="field" for="serving-input">
+            <span class="field-label">Serving size <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional, if it is not in the panel)</span></span>
+            <input class="serving" id="serving-input" type="text" placeholder="e.g. 2 capsules" autocapitalize="off">
+          </label>
+          <div class="btn-row">
+            <button class="btn" type="submit" id="analyse-btn">Read the label</button>
+            <button class="btn btn-ghost" type="button" id="clear-btn">Clear</button>
+          </div>
+          <p class="hint small">Nothing is uploaded or sent anywhere. The analysis runs on this device; the last result is kept in this browser only.</p>
+        </form>
+
+        <div class="card side-card">
+          <h2>What it looks for</h2>
+          <ol class="checklist">
+            <li><span class="num">1</span><span><b>Proprietary blends.</b> One milligram total shared by several ingredients — so no individual dose is known.</span></li>
+            <li><span class="num">2</span><span><b>Stimulants, withdrawn drugs and adulterants</b> that turn up in supplements.</span></li>
+            <li><span class="num">3</span><span><b>Nutrients over 200% DV</b> or past the tolerable upper intake level.</span></li>
+            <li><span class="num">4</span><span><b>What is missing</b> — third-party testing, serving size, % DV, other ingredients.</span></li>
+            <li><span class="num">5</span><span><b>What it cannot check.</b> Ingredients outside its small knowledge base are listed as unmatched, not cleared.</span></li>
+          </ol>
+          <p class="hint small">It reads labels. It does not test products, predict effects or decide whether a supplement is safe for you.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Why supplements are different</h2>
+        <p style="margin-top:10px">
+          Under a 1994 law known as <strong>DSHEA</strong>, dietary supplements are regulated as a kind
+          of food, not as drugs. A manufacturer does not have to prove a supplement works, or even that
+          it is safe, before selling it. The FDA largely acts <em>after</em> harm: warning letters,
+          recalls, and a public list of <a href="https://www.fda.gov/food/dietary-supplements/tainted-products-marketed-dietary-supplements" rel="noopener" target="_blank">tainted products marketed as dietary supplements</a>
+          — supplements found to contain undeclared drugs such as sibutramine or sildenafil.
+        </p>
+        <p>
+          None of that means every supplement is worthless or dangerous. It does mean the label and the
+          bottle are the only information most people have, and the label is written to sell. Supplement
+          Check reads that label for what it does and does not say. It is an educational label reader,
+          not medical advice and not a purity test.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= RESULT ============================= -->
+  <section id="view-result" hidden>
+    <div class="wrap" id="result-root"></div>
+  </section>
+
+  <!-- ========================= KNOWLEDGE BASE ========================= -->
+  <section id="view-kb" hidden>
+    <div class="wrap">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> Knowledge base</div>
+      <h1 class="page-title">What Supplement Check knows</h1>
+      <p class="lede">
+        A small hand-written list, kept in this app's own files. Every note is editorial copy, not an
+        FDA rating. Anything not on this list comes back as “not in the knowledge base”.
+      </p>
+      <form class="card kb-search" id="kb-form" role="search" autocomplete="off" style="margin-top:18px">
+        <div class="search-row">
+          <label class="sr-only" for="kb-q">Search the knowledge base</label>
+          <input id="kb-q" type="search" placeholder="caffeine, ashwagandha, vitamin d, DMAA…">
+          <button class="btn" type="submit">Search</button>
+        </div>
+        <p class="hint small" id="kb-count" style="margin: 10px 0 0"></p>
+      </form>
+      <div id="kb-root"></div>
+    </div>
+  </section>
+
+  <!-- ============================== ABOUT ============================== -->
+  <section id="view-about" hidden>
+    <div class="wrap about">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> About</div>
+      <h1 class="page-title">Supplements are food until something goes wrong</h1>
+      <p class="lede">
+        Most people assume a supplement on a pharmacy shelf has been checked the way a medicine is.
+        In the US it has not.
+      </p>
+
+      <h2>DSHEA, 1994</h2>
+      <p>
+        The Dietary Supplement Health and Education Act defines a supplement as a product containing
+        a dietary ingredient — a vitamin, mineral, herb, amino acid or similar — taken by mouth. It is
+        treated as a category of food. The manufacturer is responsible for safety and for the claims
+        on the label, but it does not need FDA approval before selling, and it does not have to show
+        the product works.
+      </p>
+      <p>
+        If a product is already in food, supplements need no premarket notification at all. New dietary
+        ingredients need a notification at least 75 days before marketing, but the FDA reviews it
+        without the manufacturer having to prove the product is safe in the way a drug application would.
+      </p>
+
+      <h2>What the FDA can do — and when</h2>
+      <ul class="tight">
+        <li>It can inspect facilities and require good manufacturing practice in how supplements are made. Certificate-of-analysis claims and third-party seals are not required by law; they are voluntary.</li>
+        <li>It acts on a marketed product mainly <em>after</em> it is on shelves: warning letters, recalls, seizure or injunction — when there is evidence of adulteration, undeclared drugs or false claims.</li>
+        <li>It keeps the <a href="https://www.fda.gov/food/dietary-supplements/tainted-products-marketed-dietary-supplements" rel="noopener" target="_blank">tainted products list</a>: supplements found to contain hidden drug ingredients. Weight-loss, bodybuilding and sexual-enhancement products are the most frequent categories.</li>
+        <li>It also keeps a public list of <a href="https://www.fda.gov/food/dietary-supplements/dietary-supplements-guidance-documents-regulatory-information" rel="noopener" target="_blank">dietary supplement guidance</a> and a <a href="https://www.fda.gov/food/dietary-supplements/recalls-market-withdrawals-safety-alerts" rel="noopener" target="_blank">recalls and safety alerts</a> page for supplements.</li>
+      </ul>
+
+      <h2>What Supplement Check is</h2>
+      <p>
+        It is a label reader. You paste text; it parses amounts, blends and ingredient names and compares
+        them with a small hand-written knowledge base built into the app. It shows each finding with the
+        reason and the evidence behind it, and it lists every ingredient it could not match.
+      </p>
+      <p>
+        It is <strong>not</strong> a purity test, a lab, a doctor or a pharmacist. It cannot detect an
+        undeclared drug in a product whose label hides it; it can only show you that a label declares
+        something it should not, or that a blend makes the dose unknowable. A label can be wrong. A
+        product can be contaminated. Nothing here says a supplement is safe or unsafe.
+      </p>
+
+      <h2>What the knowledge base contains</h2>
+      <ul class="tight">
+        <li><strong>Stimulants and stimulant-adjacent compounds</strong> — caffeine, synephrine, yohimbine, higenamine, theacrine, hordenine, phenibut.</li>
+        <li><strong>Adulterants and withdrawn ingredients</strong> — DMAA, DMHA, DMBA, ephedra, sibutramine, sildenafil and analogues, anabolic steroids.</li>
+        <li><strong>Vitamins and minerals</strong> with the FDA Daily Value and, where one exists, the tolerable upper intake level for adults.</li>
+        <li><strong>Botanicals</strong> such as ashwagandha, green tea extract, St John's wort, red yeast rice and ginkgo.</li>
+        <li><strong>Other common ingredients</strong> — creatine, beta-alanine, citrulline, fish oil, probiotics, melatonin and others.</li>
+      </ul>
+      <p class="small muted">
+        Every entry has a short note and an “evidence” phrase. Absence from the list means “not checked”,
+        never “safe”. The full list is on the <a href="#/kb">knowledge base</a> page.
+      </p>
+
+      <h2>If you take a supplement and feel unwell</h2>
+      <p>
+        Stop taking it and talk to a doctor or pharmacist. FDA asks consumers and clinicians to report
+        serious adverse events and product problems through
+        <a href="https://www.fda.gov/safety/medwatch-fda-safety-information-and-adverse-event-reporting-program" rel="noopener" target="_blank">MedWatch</a>,
+        and to report tainted products there too.
+      </p>
+      <p class="callout warn">
+        <strong>Educational label reader, not medical advice.</strong> Doses and upper limits are general
+        adult reference values; they do not account for your health, medicines, pregnancy or age. Ask a
+        pharmacist before adding a supplement to a regimen.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>Runs entirely on this device. No accounts, no tracking, no server.</p>
+    <p class="small">Educational label reader. Not medical advice. Not a purity test.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/kb.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#145c45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LabelLens">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>LabelLens — see what's really in your food</title>
+<meta name="description" content="Check the ingredients, additives and GMO risk in packaged food, with US and EU labelling rules explained side by side.">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%23145c45' stroke-width='3'/%3E%3Cpath d='M21 21l7 7' stroke='%23145c45' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand" href="#/" aria-label="LabelLens home">
+    <svg class="lens" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/>
+      <path d="M21 21l7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M14 9.4c2.6 0 4.6 2 4.6 4.6 0 2.1-1.4 3.8-3.3 4.4" fill="none" stroke="#146c4f" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <span>Label<em>Lens</em></span>
+  </a>
+
+  <div class="head-tools">
+    <a class="link-quiet" href="#how">How the score works</a>
+    <div class="market" role="group" aria-label="Labelling rules to apply">
+      <button type="button" data-market="us" aria-pressed="true"><span class="flag" aria-hidden="true">🇺🇸</span>US</button>
+      <button type="button" data-market="eu" aria-pressed="false"><span class="flag" aria-hidden="true">🇪🇺</span>EU</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================== HOME ============================== -->
+  <section id="view-home">
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">Ingredient &amp; GMO checker</p>
+        <h1>See what's really in your food.</h1>
+        <p class="lede">
+          Search a product, scan a barcode, or paste an ingredient list. LabelLens breaks it
+          down additive by additive, flags what matters, and explains how US and EU rules
+          differ on GMOs.
+        </p>
+
+        <div class="search-card">
+          <div class="mode-tabs" role="tablist" aria-label="How to check a product">
+            <button type="button" role="tab" id="tab-search" aria-selected="true" aria-controls="panel-search" data-mode="search">Find a product</button>
+            <button type="button" role="tab" id="tab-barcode" aria-selected="false" aria-controls="panel-barcode" data-mode="barcode">Barcode</button>
+            <button type="button" role="tab" id="tab-paste" aria-selected="false" aria-controls="panel-paste" data-mode="paste">Paste a label</button>
+          </div>
+
+          <div id="panel-search" role="tabpanel" aria-labelledby="tab-search">
+            <form class="search-row" id="form-search" autocomplete="off">
+              <label class="field">
+                <span class="sr-only">Product name or brand</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <input type="search" id="q" name="q" placeholder="e.g. Nutella, Cheerios, oat milk" enterkeyhint="search">
+              </label>
+              <button class="btn" type="submit" id="search-btn">Check it</button>
+            </form>
+          </div>
+
+          <div id="panel-barcode" role="tabpanel" aria-labelledby="tab-barcode" hidden>
+            <form class="search-row" id="form-barcode" autocomplete="off">
+              <label class="field">
+                <span class="sr-only">Barcode number</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M7.5 5v14M11 5v10M14.5 5v14M18 5v10M20.5 5v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <input type="text" id="barcode" name="barcode" inputmode="numeric" placeholder="Digits under the barcode" enterkeyhint="go">
+              </label>
+              <button class="btn" type="submit">Look up</button>
+              <button class="btn btn-ghost" type="button" id="scan-btn" hidden>Scan</button>
+            </form>
+          </div>
+
+          <div id="panel-paste" role="tabpanel" aria-labelledby="tab-paste" hidden>
+            <label class="sr-only" for="label-text">Ingredient list</label>
+            <textarea class="label-input" id="label-text" placeholder="Copy the ingredients from the pack, e.g.&#10;Wheat flour, sugar, palm oil, cocoa mass, emulsifiers (soya lecithin, E476), raising agents (sodium carbonates), salt, flavouring."></textarea>
+            <div class="paste-actions">
+              <button class="btn" type="button" id="analyse-btn">Analyse label</button>
+              <span class="paste-hint">Works with any label, even products missing from the database.</span>
+            </div>
+          </div>
+
+          <div class="search-help" id="examples">
+            <span>Try:</span>
+            <button type="button" class="chip" data-example="Nutella">Nutella</button>
+            <button type="button" class="chip" data-example="Cheerios">Cheerios</button>
+            <button type="button" class="chip" data-example="instant noodles">Instant noodles</button>
+            <button type="button" class="chip" data-example="greek yoghurt">Greek yoghurt</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="results-section" hidden>
+        <div class="section-head">
+          <h2 id="results-title">Results</h2>
+          <span class="meta" id="results-meta"></span>
+        </div>
+        <div id="results" aria-live="polite" aria-busy="false"></div>
+      </div>
+
+      <div id="recent-section" hidden>
+        <div class="section-head">
+          <h2>Recently checked</h2>
+          <button type="button" class="link-quiet" id="clear-recent" style="background:none;border:0;cursor:pointer;font:inherit;">Clear</button>
+        </div>
+        <div class="results" id="recent"></div>
+      </div>
+
+      <section id="how" style="margin-top:56px">
+        <div class="section-head">
+          <h2>How the score works</h2>
+          <span class="meta">Every deduction is shown on the product page</span>
+        </div>
+        <div class="panel">
+          <p class="verdict" style="margin-bottom:16px">
+            LabelLens scores four things, then scales the result to 100. Nothing is hidden:
+            open a product and the breakdown lists each deduction and why it was applied.
+          </p>
+          <div id="scoring-table"></div>
+          <div class="disclaimer">
+            <p><strong>This is not a nutritional authority.</strong> The score is a transparent heuristic built from
+            processing level (NOVA), additives, and per-100&nbsp;g nutrients. Where Open Food Facts has a
+            Nutri-Score, that validated grade is shown alongside for comparison. Nothing here is medical advice,
+            and a high score is not a guarantee of safety for any individual.</p>
+            <p>Additive safety notes summarise regulatory positions in the EU and US. Rules change; the label on
+            the pack is the authority.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============================ PRODUCT ============================ -->
+  <section id="view-product" hidden>
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="#/">Home</a><span aria-hidden="true">/</span><span id="crumb">Product</span>
+      </nav>
+      <div id="product-root" aria-live="polite"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Data from <a href="https://openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL) and public additive regulations.</span>
+    <span>No account, no tracking, nothing stored off your device.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="install-bar" id="install-bar" hidden>
+  <p id="install-text"></p>
+  <div class="install-actions">
+    <button class="btn btn-small" type="button" id="install-action" hidden>Install</button>
+    <button class="btn btn-ghost btn-small" type="button" id="install-close">Not now</button>
+  </div>
+</div>
+
+<div class="modal" id="scan-modal" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
+  <div class="modal-card">
+    <h2 id="scan-title">Scan a barcode</h2>
+    <p>Point the camera at the barcode on the pack.</p>
+    <div class="scan-frame"><video id="scan-video" playsinline muted></video></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost btn-small" id="scan-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data-additives.js"></script>
+<script src="js/gmo.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

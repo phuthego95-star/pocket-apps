@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Supplement Check — what the label is not telling you",
+  "short_name": "Supplement Check",
+  "description": "Paste a Supplement Facts panel and see proprietary blends, stimulants, withdrawn ingredients and nutrient doses above the Daily Value or upper limit. Runs entirely on your device.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f7f5f8",
+  "theme_color": "#5d3f7d",
+  "categories": ["health", "medical", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

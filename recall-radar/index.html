@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a2a35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recall Radar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Recall Radar — recalls for your car and your cupboard</title>
+<meta name="description" content="Check US vehicle, food, drug and device recalls against what you own. Uses NHTSA and openFDA data, runs entirely in your browser.">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%237a2a35' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%237a2a35' stroke-width='2.4'/%3E%3Cpath d='M16 16l9-9' stroke='%237a2a35' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand" href="#/" aria-label="Recall Radar home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="15" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".45"/>
+      <circle cx="15" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".7"/>
+      <circle cx="15" cy="16" r="2.6" fill="currentColor"/>
+      <path d="M15 16l10-8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <span>Recall<em>Radar</em></span>
+  </a>
+  <nav class="head-tools" aria-label="Main">
+    <a class="link-quiet" href="#/about">How recalls work</a>
+    <button class="budget" type="button" id="budget" title="openFDA requests left today">
+      <span id="budget-num">—</span><span class="budget-label">left today</span>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============================== HOME ============================== -->
+  <section id="view-home">
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">US recalls, checked against your stuff</p>
+        <h1>Recalls you never heard about.</h1>
+        <p class="lede">
+          Companies recall food, medicine and cars every week, and almost nobody finds out.
+          Add your VIN or the brands you buy, and Recall Radar checks them against the
+          NHTSA and FDA lists — with what actually happened, and whether it applies to you.
+        </p>
+      </div>
+
+      <div class="add-grid">
+        <form class="card add-card" id="vehicle-form" autocomplete="off">
+          <h2>Your car</h2>
+          <p class="hint">The 17-character VIN, on the driver's-side windshield or your insurance card.</p>
+          <label class="field">
+            <span class="field-label">VIN</span>
+            <input id="vin-input" name="vin" type="text" inputmode="text" spellcheck="false"
+                   autocapitalize="characters" maxlength="17" placeholder="1HGCM82633A004352"
+                   aria-describedby="vin-error">
+          </label>
+          <p class="field-error" id="vin-error" role="alert" hidden></p>
+          <button class="btn" type="submit" id="vin-submit">Add vehicle</button>
+          <p class="hint small">No VIN handy? <button class="linkish" type="button" id="vin-manual-toggle">Enter make, model and year</button></p>
+          <div class="manual" id="vin-manual" hidden>
+            <label class="field"><span class="field-label">Make</span>
+              <input id="manual-make" type="text" placeholder="Honda" autocapitalize="words">
+            </label>
+            <label class="field"><span class="field-label">Model</span>
+              <input id="manual-model" type="text" placeholder="Civic" autocapitalize="words">
+            </label>
+            <label class="field"><span class="field-label">Year</span>
+              <input id="manual-year" type="number" inputmode="numeric" min="1900" max="2030" placeholder="2020">
+            </label>
+            <button class="btn btn-ghost btn-small" type="button" id="manual-add">Add without VIN</button>
+          </div>
+        </form>
+
+        <form class="card add-card" id="brand-form" autocomplete="off">
+          <h2>Your cupboard</h2>
+          <p class="hint">A brand, a firm, or a product word — “Kraft”, “Trader Joe's”, “peanut butter”.</p>
+          <label class="field">
+            <span class="field-label">Watch for</span>
+            <input id="brand-input" name="brand" type="text" placeholder="Trader Joe's" autocapitalize="words">
+          </label>
+          <p class="field-error" id="brand-error" role="alert" hidden></p>
+          <button class="btn" type="submit" id="brand-submit">Watch brand</button>
+          <p class="hint small">Food, drugs and devices are all checked. Matching is by name, so read the recall before you throw anything out.</p>
+        </form>
+      </div>
+
+      <div id="watchlist" class="watchlist" aria-live="polite"></div>
+
+      <div class="card search-card">
+        <h2>Search the recall lists</h2>
+        <form id="search-form" class="search-row" autocomplete="off">
+          <label class="sr-only" for="q">Search recalls</label>
+          <input id="q" name="q" type="search" placeholder="romaine, airbag, hand sanitizer, H-0239-2027…">
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <div class="search-meta">
+          <div class="chips" role="group" aria-label="Product type" id="type-chips">
+            <button class="chip" type="button" data-type="all" aria-pressed="true">All</button>
+            <button class="chip" type="button" data-type="food" aria-pressed="false">Food</button>
+            <button class="chip" type="button" data-type="drug" aria-pressed="false">Drugs</button>
+            <button class="chip" type="button" data-type="device" aria-pressed="false">Devices</button>
+          </div>
+          <span class="budget-note" id="last-sync"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= VEHICLE ============================= -->
+  <section id="view-vehicle" hidden>
+    <div class="wrap" id="vehicle-root"></div>
+  </section>
+
+  <!-- ============================== BRAND ============================== -->
+  <section id="view-brand" hidden>
+    <div class="wrap" id="brand-root"></div>
+  </section>
+
+  <!-- ============================= SEARCH ============================== -->
+  <section id="view-search" hidden>
+    <div class="wrap">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> Search</div>
+      <div id="search-root"></div>
+    </div>
+  </section>
+
+  <!-- ============================= RECORD ============================== -->
+  <section id="view-record" hidden>
+    <div class="wrap" id="record-root"></div>
+  </section>
+
+  <!-- ============================== ABOUT ============================== -->
+  <section id="view-about" hidden>
+    <div class="wrap about">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> How recalls work</div>
+      <h1 class="page-title">How a recall actually reaches you</h1>
+      <p class="lede">
+        The US has no single recall registry. Food, medicine and cars sit in three different
+        systems with three different rules, and none of them call you.
+      </p>
+
+      <h2>Food and medicine: the firm decides, the FDA rates</h2>
+      <p>
+        A food or drug recall is almost always <strong>voluntary</strong>: the company pulls the
+        product and tells the FDA, which then assigns a class based on how bad the defect could be.
+        Recall Radar reads those enforcement reports, which list the firm, the product, the lot
+        codes and the reason — usually “foreign object”, “undeclared allergen”, “Listeria”, or a
+        potency problem.
+      </p>
+      <div class="class-grid" id="class-grid"></div>
+      <p>
+        The class is about the <em>hazard</em>, not about how many units are out there. A Class III
+        recall for a mislabelled box can still be sitting in your cupboard, and a Class I recall
+        can be over before you read about it. What matters for you is the code on the package.
+      </p>
+
+      <h2>Cars: campaigns, not VINs</h2>
+      <p>
+        NHTSA publishes safety recalls by <strong>make, model and model year</strong>, plus the
+        campaign number that appears in the letter the manufacturer mails you. There is no public
+        endpoint that takes a VIN and returns “this exact car is affected”.
+      </p>
+      <p class="callout">
+        <strong>What Recall Radar does:</strong> it decodes your VIN to a make, model and year, then
+        lists every safety campaign filed for that model year. That is a superset: some campaigns
+        cover only part of a production run, so a listed recall may not include your car. To confirm
+        by VIN, use NHTSA's own lookup at <a href="https://www.nhtsa.gov/recalls" rel="noopener">nhtsa.gov/recalls</a>
+        or call 1-888-327-4236. Either way, recall repairs are free at a franchised dealer — you do
+        not need the letter.
+      </p>
+
+      <h2>Why the lists say what they say</h2>
+      <ul class="tight">
+        <li><strong>“Ongoing”</strong> means the recall is not closed. It does not mean product is still on shelves.</li>
+        <li><strong>Distribution pattern</strong> is the states or countries the product went to — useful for deciding whether to check your kitchen.</li>
+        <li><strong>Code info</strong> is the lot, date or UPC. This is the field that tells you whether the box in your hand is the recalled one.</li>
+        <li><strong>Report date</strong> is when the FDA published it, often weeks after the firm acted.</li>
+      </ul>
+
+      <h2>Where the data comes from</h2>
+      <p>
+        Recall Radar is a static page. It calls <a href="https://open.fda.gov/apis/" rel="noopener">openFDA</a>
+        (food, drug and device enforcement reports), <a href="https://vpic.nhtsa.dot.gov/api/" rel="noopener">NHTSA vPIC</a>
+        (VIN decoding) and <a href="https://api.nhtsa.gov/" rel="noopener">NHTSA recalls</a> directly from your
+        browser. Nothing passes through a server of ours, and nothing you type is sent anywhere except
+        those three public APIs.
+      </p>
+      <p class="callout warn">
+        <strong>Not medical advice, not legal advice.</strong> If a recall affects you: stop using the
+        product, follow the remedy in the record, and for food or medicine talk to the firm or your
+        pharmacist. For a vehicle, book the free repair.
+      </p>
+      <p class="small muted">
+        Data lag is real: openFDA publishes enforcement reports weekly, NHTSA within days of a
+        filing. A brand-new recall can be missing for a week. “Checked” timestamps are shown
+        everywhere for exactly that reason.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>Data: openFDA · NHTSA. No accounts, no tracking, no server.</p>
+    <p class="small">Recalls are published by agencies and can lag reality. Always read the record.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Apps — five small tools that run in your browser</title>
+<meta name="description" content="Five small browser apps for food labels, recalls, drug labels, supplements and air quality. No account, no tracking, no backend.">
+<meta name="theme-color" content="#1f2a24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2a24'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%23e8c07a'/%3E%3Ccircle cx='21' cy='16' r='4' fill='%237fbfa2'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f3f0e9;
+    --paper: #fffdf8;
+    --ink: #1f2a24;
+    --muted: #5f6b63;
+    --line: #ddd6c8;
+    --shadow: 0 1px 2px rgba(31, 42, 36, .06), 0 8px 24px rgba(31, 42, 36, .06);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+             max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header.top { padding: 8px 0 26px; }
+  .kicker {
+    display: inline-block; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 10px;
+  }
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: clamp(30px, 7vw, 44px); line-height: 1.08; margin: 0 0 10px; letter-spacing: -.01em;
+  }
+  .lede { margin: 0; max-width: 62ch; color: #3c463f; font-size: 17px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 8px 0 26px; }
+  @media (min-width: 620px) { .grid { grid-template-columns: 1fr 1fr; } }
+  a.card {
+    display: block; position: relative; overflow: hidden;
+    background: var(--paper); color: inherit; text-decoration: none;
+    border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px 20px;
+    box-shadow: var(--shadow); transition: transform .12s ease, border-color .12s ease;
+  }
+  a.card:hover { transform: translateY(-2px); border-color: #c9c1ae; }
+  a.card:focus-visible { outline: 3px solid #1f4e79; outline-offset: 2px; }
+  a.card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--accent, #999);
+  }
+  .name { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+  .name .go { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--accent, #444); white-space: nowrap; }
+  .what { margin: 0 0 10px; color: #3c463f; font-size: 14.5px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .meta li {
+    font-size: 11.5px; color: var(--muted); background: #f6f2e8;
+    border: 1px solid #e7e0d1; border-radius: 999px; padding: 3px 8px;
+  }
+  .card--label { --accent: #145c45; }
+  .card--recall { --accent: #7a2a35; }
+  .card--drug { --accent: #1f4e79; }
+  .card--supp { --accent: #5d3f7d; }
+  .card--air { --accent: #0f6b7a; }
+  .note {
+    background: #fffdf8; border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; margin: 0 0 14px; box-shadow: var(--shadow);
+  }
+  .note h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .note p { margin: 0 0 8px; font-size: 14.5px; }
+  .note p:last-child { margin-bottom: 0; }
+  .note ul { margin: 0; padding-left: 20px; font-size: 14.5px; }
+  .note li { margin: 3px 0; }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: .92em; background: #f2ede2; padding: 1px 5px; border-radius: 5px; }
+  footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+  footer p { margin: 0 0 6px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="kicker">Pocket Apps</span>
+    <h1>Five small tools that run in your browser.</h1>
+    <p class="lede">Food labels, recalls, drug labels, supplements and the air outside. No account, no tracking, no backend of mine in the middle — the data comes straight from public sources to your phone.</p>
+  </header>
+
+  <main class="grid">
+    <a class="card card--label" href="label-lens/">
+      <h2 class="name">LabelLens <span class="go">Open &rarr;</span></h2>
+      <p class="what">Search a packaged food or paste an ingredient list. See additives, processing level and GMO risk under US and EU rules.</p>
+      <ul class="meta"><li>Open Food Facts</li><li>Works offline</li><li>Barcode scan</li></ul>
+    </a>
+
+    <a class="card card--recall" href="recall-radar/">
+      <h2 class="name">Recall Radar <span class="go">Open &rarr;</span></h2>
+      <p class="what">Add your car by VIN, or watch a food, drug or device brand. Recalls are checked against what you actually own.</p>
+      <ul class="meta"><li>NHTSA + openFDA</li><li>Watchlist saved</li><li>Works offline</li></ul>
+    </a>
+
+    <a class="card card--drug" href="drug-lens/">
+      <h2 class="name">Drug Lens <span class="go">Open &rarr;</span></h2>
+      <p class="what">Read the FDA-approved label your pharmacist reads: boxed warnings, interactions, dosage, side effects. Keep a med list and check mentions.</p>
+      <ul class="meta"><li>openFDA labels</li><li>Med list saved</li><li>Works offline</li></ul>
+    </a>
+
+    <a class="card card--supp" href="supplement-check/">
+      <h2 class="name">Supplement Check <span class="go">Open &rarr;</span></h2>
+      <p class="what">Paste a Supplement Facts panel. Proprietary blends, stimulants, withdrawn ingredients and doses above a general adult limit are spelled out.</p>
+      <ul class="meta"><li>Runs on your device</li><li>No network</li><li>Works offline</li></ul>
+    </a>
+
+    <a class="card card--air" href="air-brief/">
+      <h2 class="name">Air Brief <span class="go">Open &rarr;</span></h2>
+      <p class="what">One outdoor verdict for your ZIP: US AQI, fine particles, heat index and UV, with the reasons and the next cleaner window.</p>
+      <ul class="meta"><li>Open-Meteo</li><li>ZIP or location</li><li>Works offline</li></ul>
+    </a>
+  </main>
+
+  <section class="note">
+    <h2>Put them on your home screen</h2>
+    <p>Open any app in Chrome on Android, then use <strong>Menu &rsaquo; Add to Home screen</strong> (or the in-app Install button). Each one keeps working offline after the first visit.</p>
+    <ul>
+      <li><strong>Barcode scanning</strong> in LabelLens asks for the camera; it needs HTTPS, which this site has.</li>
+      <li><strong>Use my location</strong> in Air Brief asks for permission; typing a ZIP works without it.</li>
+      <li>Nothing is uploaded. Saved cars, meds and recent products stay in this browser's local storage.</li>
+    </ul>
+  </section>
+
+  <section class="note">
+    <h2>Not hosted here</h2>
+    <p><strong>FX Signal Desk</strong> is a PowerShell 5.1 tool that runs on a Windows PC, not in a browser. It writes <code>signals.json</code> and a self-contained <code>report.html</code>; the report opens fine on a phone, but the tool itself stays on the desktop.</p>
+  </section>
+
+  <footer>
+    <p>Data: Open Food Facts, openFDA, NHTSA, Open-Meteo. Public, CORS-open endpoints; no API keys.</p>
+    <p>These are reading aids, not medical, legal or financial advice. Each app states its own limits.</p>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drug Lens">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Drug Lens — read the label your pharmacist reads</title>
+<meta name="description" content="Look up the official FDA label for a prescription or over-the-counter drug, with boxed warnings, interactions and dosage in a readable layout.">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='rotate(-40 16 16)'%3E%3Crect x='6' y='12' width='20' height='8' rx='4' fill='none' stroke='%231f4e79' stroke-width='2.4'/%3E%3Cpath d='M16 12v8' stroke='%231f4e79' stroke-width='2.4'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand" href="#/" aria-label="Drug Lens home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <g transform="rotate(-40 16 16)">
+        <rect x="5" y="11.6" width="22" height="8.8" rx="4.4" fill="none" stroke="currentColor" stroke-width="2.3"/>
+        <path d="M16 11.6v8.8" stroke="currentColor" stroke-width="2.3"/>
+      </g>
+    </svg>
+    <span>Drug<em>Lens</em></span>
+  </a>
+  <nav class="head-tools" aria-label="Main">
+    <a class="link-quiet" href="#/meds">My meds <span id="meds-count" class="pill-count" hidden>0</span></a>
+    <a class="link-quiet" href="#/about">How labels work</a>
+    <button class="budget" type="button" id="budget" title="openFDA requests left today">
+      <span id="budget-num">—</span><span class="budget-label">left today</span>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============================== HOME ============================== -->
+  <section id="view-home">
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">FDA labels, without the PDF</p>
+        <h1>Read the label your pharmacist reads.</h1>
+        <p class="lede">
+          Every prescription and over-the-counter drug in the US ships with an FDA-approved
+          label — the real one, with the boxed warnings and the interaction text. Drug Lens
+          finds it, lays it out, and keeps your list of medications for a quick cross-check.
+        </p>
+      </div>
+
+      <form class="card search-card" id="search-form" autocomplete="off">
+        <label class="sr-only" for="q">Drug name</label>
+        <div class="search-row">
+          <input id="q" name="q" type="search" placeholder="Lipitor, atorvastatin, ibuprofen…" autocapitalize="words">
+          <button class="btn" type="submit">Find the label</button>
+        </div>
+        <p class="hint small">Brand or generic name. Multiple manufacturers make the same drug, so you may see several labels.</p>
+      </form>
+
+      <div class="card" id="meds-card">
+        <div class="detail-head" style="margin-bottom:12px">
+          <div>
+            <h2 style="font-size:21px">My meds</h2>
+            <p class="hint" style="margin:4px 0 0">Saved on this device. Used only to point out when one label's interaction text names another drug on your list.</p>
+          </div>
+        </div>
+        <div id="meds-root"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= SEARCH ============================== -->
+  <section id="view-search" hidden>
+    <div class="wrap">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> Search</div>
+      <div id="search-root"></div>
+    </div>
+  </section>
+
+  <!-- ============================== LABEL ============================== -->
+  <section id="view-label" hidden>
+    <div class="wrap" id="label-root"></div>
+  </section>
+
+  <!-- ============================== MEDS =============================== -->
+  <section id="view-meds" hidden>
+    <div class="wrap">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> My meds</div>
+      <h1 class="page-title">My meds</h1>
+      <p class="lede" style="margin-top:6px">A list, not a pharmacist. Drug Lens only checks whether one label's interaction text happens to name another drug here — silence means nothing.</p>
+      <div id="meds-page"></div>
+    </div>
+  </section>
+
+  <!-- ============================== ABOUT ============================== -->
+  <section id="view-about" hidden>
+    <div class="wrap about">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> How labels work</div>
+      <h1 class="page-title">Where this text comes from</h1>
+      <p class="lede">
+        The label is a legal document negotiated between a manufacturer and the FDA. It is
+        written to be complete, not readable — which is why most people never open it.
+      </p>
+
+      <h2>One label per product, not per drug</h2>
+      <p>
+        Atorvastatin is sold as Lipitor and as dozens of generics, each with its own label and
+        its own manufacturer. The active ingredient and the approved uses are the same; the
+        inactive ingredients, the tablet strengths and the wording can differ. Drug Lens shows
+        the manufacturer on every result so you can pick the one that matches your bottle.
+      </p>
+
+      <h2>What the sections mean</h2>
+      <ul class="tight">
+        <li><strong>Boxed warning</strong> — the FDA's most serious warning. It sits at the top of the label for a reason, and it is the section to read even if you read nothing else.</li>
+        <li><strong>Indications and usage</strong> — what the drug is approved to treat. Anything not listed here is off-label.</li>
+        <li><strong>Dosage and administration</strong> — the studied regimen. It is not a suggestion to adjust your own dose.</li>
+        <li><strong>Warnings and cautions</strong> — the conditions that make the drug risky, including interactions with other conditions.</li>
+        <li><strong>Drug interactions</strong> — other drugs, foods and tests that change how this one behaves. Usually a wall of text; that is the format, not an omission.</li>
+        <li><strong>Contraindications</strong> — situations where the drug should not be used at all.</li>
+        <li><strong>Adverse reactions</strong> — what happened in trials, with rates. A side effect listed at 1% is not the same as one listed at 30%.</li>
+      </ul>
+
+      <h2>What Drug Lens does not do</h2>
+      <p>
+        It does not check whether your combination of drugs is safe. The "mention" check compares
+        your saved generic names against the interaction text of the labels you saved — a string
+        match, nothing more. A drug can interact without being named, and a name can appear for a
+        reason that does not apply to you.
+      </p>
+      <p class="callout warn">
+        <strong>Not medical advice.</strong> Labels change; the copy here is whatever the FDA
+        published most recently for that product. For anything involving a dose, a pregnancy, a
+        child, or a drug you already take, ask a pharmacist — it is free and they are faster than
+        this page.
+      </p>
+
+      <h2>Data and limits</h2>
+      <p>
+        Text comes from <a href="https://open.fda.gov/apis/drug/label/" rel="noopener">openFDA's drug
+        label endpoint</a>, which mirrors the FDA's Structured Product Labeling index. Requests go
+        straight from your browser; there is no server of ours and no account. Without an API key,
+        openFDA allows roughly 1,000 requests per day per IP, which the header counts.
+      </p>
+      <p class="small muted">
+        A missing section means the manufacturer did not file that section for this product — common
+        for older labels and for over-the-counter products, which use a different section set.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>Data: openFDA drug labels. No accounts, no tracking, no server.</p>
+    <p class="small">Not medical advice. Ask a pharmacist.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
