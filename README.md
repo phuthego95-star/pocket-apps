@@ -1,6 +1,6 @@
 # Pocket Apps
 
-One static site containing five small browser apps. No build step, no backend, no
+One static site containing six small browser apps. No build step, no backend, no
 accounts, no tracking. Everything is plain HTML, CSS and JavaScript, and each app
 is its own installable PWA with a service worker.
 
@@ -11,8 +11,9 @@ is its own installable PWA with a service worker.
 | `/drug-lens/` | Drug Lens — FDA drug labels | openFDA |
 | `/supplement-check/` | Supplement Check — Supplement Facts reader | none (local knowledge base) |
 | `/air-brief/` | Air Brief — outdoor verdict for a ZIP | Open-Meteo |
+| `/fx-signals/` | FX Signal Desk — gold, Bitcoin, Ethereum and WTI crude signal board | Yahoo Finance daily bars (via r.jina.ai) + CNBC quotes |
 
-The root `index.html` is a landing page that links to all five.
+The root `index.html` is a landing page that links to all six.
 
 ## Run it locally
 
@@ -49,6 +50,8 @@ cache hints, not behaviour.
 
 **Vercel** — import the repo, framework preset "Other", no build command.
 
+The live copy of this site is https://pocket-apps.netlify.app/.
+
 ### Custom domain
 
 Point a CNAME at the host and add the domain in its dashboard. Nothing in the
@@ -68,20 +71,50 @@ a change:
 The `label-lens/dist/` production build is generated from the same source files
 copied here, so there is nothing extra to build.
 
-## What is not here
+## About FX Signal Desk
 
-`fx-signals` is a PowerShell 5.1 desktop tool, not a web app. It writes
-`out/signals.json` and a self-contained `out/report.html`; the report can be
-published as a single static file if you want it on a phone, but the tool itself
-runs on Windows.
+`fx-signals/` is a browser port of the PowerShell 5.1 desktop tool from the
+separate `fx-signals` repo. The desktop tool remains the alerting side: its
+watcher polls intraday quotes, writes the local live board and sends free ntfy
+notifications. The hosted copy is a read-only board that anyone can open on a
+phone or PC.
+
+- `js/engine.js` re-implements the daily strategy, indicators, costs and
+  event-driven backtest from the PowerShell engine, using the same account
+  settings (10,000 USD reference account, 1% risk per trade, 10x notional cap).
+- `js/app.js` fetches five years of daily bars for `GC=F`, `CL=F`, `BTC-USD`
+  and `ETH-USD` from the Yahoo Finance chart endpoint through the public
+  `r.jina.ai` reader (Yahoo sends no CORS headers to browsers; r.jina.ai echoes
+  the caller's origin). Live quotes come from CNBC's public quote feed
+  (`@GC.1`, `@CL.1`, `BTC=`, `ETH=`) and refresh every minute.
+- Bars and quotes are cached in `localStorage` (bars for 15 minutes, quotes as a
+  last-known fallback). Signals are recomputed in the page on load, on Refresh,
+  when the page becomes visible again, and every 15 minutes while it is open.
+- If the daily bars cannot be fetched and nothing is cached, the board says so
+  and hides signal levels rather than showing stale numbers. If cached bars are
+  used after a failed refresh, it says that too.
+- There are no API keys and no backend of ours. The page does not send alerts;
+  phone notifications stay with the desktop watcher.
 
 ## Limits
 
 - The apps are reading aids, not medical, legal or financial advice. Each app
-  says so in its own copy and on its About page where it has one.
+  says so in its own copy and on its About page where it has one. The FX board
+  is decision support, not advice; leveraged trading can lose more than you put
+  in.
+- FX Signal Desk uses COMEX gold (`GC=F`) and NYMEX WTI (`CL=F`) front-month
+  futures as proxies for spot XAU/USD and WTI/USD, and spot `BTC-USD`/`ETH-USD`
+  for crypto. Futures levels can differ slightly from a broker's CFD feed, and
+  COMEX/NYMEX quotes run about 10 minutes behind. The last daily bar is today's
+  in-progress bar while markets are open, so signals can change during a
+  session.
+- Its five-year backtest is in-sample: the four instruments were chosen after
+  ten FX pairs tested negative over the same period. Minimum lot sizes at many
+  brokers are larger than the gold and WTI plan sizes; the FX app spells this
+  out in its own Limits section.
 - Data comes from public APIs with their own coverage and freshness. Open Food
   Facts coverage varies by country; openFDA is US-only; NHTSA campaigns are
-  model-wide, not VIN-level.
+  model-wide, not VIN-level. r.jina.ai and CNBC can rate-limit or go down.
 - openFDA allows about 1,000 requests per IP per day. Recall Radar and Drug Lens
   count and cap their own usage below that.
 - Saved state lives in `localStorage` on the device. Clearing site data clears it.

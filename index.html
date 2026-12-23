@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pocket Apps — five small tools that run in your browser</title>
-<meta name="description" content="Five small browser apps for food labels, recalls, drug labels, supplements and air quality. No account, no tracking, no backend.">
+<title>Pocket Apps — six small tools that run in your browser</title>
+<meta name="description" content="Six small browser apps for food labels, recalls, drug labels, supplements, air quality and a gold, bitcoin, ethereum and WTI crude signal board. No account, no tracking, no backend.">
 <meta name="theme-color" content="#1f2a24">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2a24'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%23e8c07a'/%3E%3Ccircle cx='21' cy='16' r='4' fill='%237fbfa2'/%3E%3C/svg%3E">
 <style>
@@ -63,6 +63,7 @@
   .card--drug { --accent: #1f4e79; }
   .card--supp { --accent: #5d3f7d; }
   .card--air { --accent: #0f6b7a; }
+  .card--fx { --accent: #b45309; }
   .note {
     background: #fffdf8; border: 1px solid var(--line); border-radius: 14px;
     padding: 16px 18px; margin: 0 0 14px; box-shadow: var(--shadow);
@@ -84,8 +85,8 @@
 <div class="wrap">
   <header class="top">
     <span class="kicker">Pocket Apps</span>
-    <h1>Five small tools that run in your browser.</h1>
-    <p class="lede">Food labels, recalls, drug labels, supplements and the air outside. No account, no tracking, no backend of mine in the middle — the data comes straight from public sources to your phone.</p>
+    <h1>Six small tools that run in your browser.</h1>
+    <p class="lede">Food labels, recalls, drug labels, supplements, the air outside and a market signal board for gold, Bitcoin, Ethereum and WTI crude. No account, no tracking, no backend of mine in the middle — the data comes straight from public sources to your phone.</p>
   </header>
 
   <main class="grid">
@@ -118,6 +119,12 @@
       <p class="what">One outdoor verdict for your ZIP: US AQI, fine particles, heat index and UV, with the reasons and the next cleaner window.</p>
       <ul class="meta"><li>Open-Meteo</li><li>ZIP or location</li><li>Works offline</li></ul>
     </a>
+
+    <a class="card card--fx" href="fx-signals/">
+      <h2 class="name">FX Signal Desk <span class="go">Open &rarr;</span></h2>
+      <p class="what">Daily trend signals for gold, Bitcoin, Ethereum and WTI crude: entry, stop and target levels, a five-year backtest and live quotes, computed in your browser.</p>
+      <ul class="meta"><li>Yahoo daily bars</li><li>CNBC quotes</li><li>Signals, not advice</li></ul>
+    </a>
   </main>
 
   <section class="note">
@@ -131,12 +138,13 @@
   </section>
 
   <section class="note">
-    <h2>Not hosted here</h2>
-    <p><strong>FX Signal Desk</strong> is a PowerShell 5.1 tool that runs on a Windows PC, not in a browser. It writes <code>signals.json</code> and a self-contained <code>report.html</code>; the report opens fine on a phone, but the tool itself stays on the desktop.</p>
+    <h2>About FX Signal Desk</h2>
+    <p><strong>FX Signal Desk</strong> runs the same daily trend rules as the companion PowerShell tool for Windows, but in your browser. Daily bars come from Yahoo Finance through the public r.jina.ai reader; live quotes come from CNBC. Gold and WTI use front-month futures as proxies for spot and run about 10 minutes behind; Bitcoin and Ethereum trade 24/7.</p>
+    <p>It is a reading aid, not financial advice. The five-year backtest is in-sample, and leveraged trading can lose more than you put in. Phone alerts are sent by the desktop watcher on its owner's PC, not by this page.</p>
   </section>
 
   <footer>
-    <p>Data: Open Food Facts, openFDA, NHTSA, Open-Meteo. Public, CORS-open endpoints; no API keys.</p>
+    <p>Data: Open Food Facts, openFDA, NHTSA, Open-Meteo, Yahoo Finance (via r.jina.ai), CNBC. Public, CORS-open endpoints; no API keys.</p>
     <p>These are reading aids, not medical, legal or financial advice. Each app states its own limits.</p>
   </footer>
 </div>

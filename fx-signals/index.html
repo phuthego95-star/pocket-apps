@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FX Signal Desk">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>FX Signal Desk — gold, Bitcoin, Ethereum and WTI crude</title>
+<meta name="description" content="A browser-only signal board for gold, Bitcoin, Ethereum and WTI crude: daily trend signals, entry, stop and target levels, a five-year backtest and live quotes. No account, no tracking, no backend of its own.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1120'/%3E%3Cpath d='M6 22l6-6 4 4 9-10' fill='none' stroke='%23f59e0b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='10' r='2.2' fill='%234ade80'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#cards">Skip to the signals</a>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>FX Signal <span>Desk</span> <em>live board</em></h1>
+      <p class="sub">Gold, Bitcoin, Ethereum and WTI crude. Daily trend signals computed in this browser, with live quotes.</p>
+    </div>
+    <div class="top-tools">
+      <a class="btn ghost" href="../">&larr; All apps</a>
+      <button class="btn" type="button" id="install-btn" hidden>Install</button>
+      <button class="btn" type="button" id="refresh-btn">Refresh</button>
+    </div>
+  </header>
+
+  <div class="status-row">
+    <span class="pill quiet" id="mode-pill">LOADING</span>
+    <div class="bar" id="status-line" role="status" aria-live="polite">Loading daily bars and computing signals&hellip;</div>
+  </div>
+
+  <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+
+  <section class="pooled" id="portfolio" aria-label="Pooled five-year backtest">
+    <div class="pooled-title">Pooled 5-year backtest</div>
+    <div class="pooled-empty">Waiting for daily data&hellip;</div>
+  </section>
+
+  <section aria-label="Signals">
+    <div class="sec-head">
+      <h2>Signals</h2>
+      <span class="sec-sub">Evaluated on daily bar closes; entries and exits fill at the next open.</span>
+    </div>
+    <div class="grid" id="cards" aria-live="polite"></div>
+  </section>
+
+  <section class="backtest-card" aria-label="Five-year backtest">
+    <div class="sec-head">
+      <h2>Five-year backtest</h2>
+      <span class="sec-sub">In-sample, costs included, 1% risk per trade on a $10,000 reference account</span>
+    </div>
+    <div id="backtest-table"></div>
+    <p class="fine">The four instruments were picked after ten FX pairs tested negative over the same period, so these numbers are optimistic by construction. Past performance is not a guide to future results.</p>
+  </section>
+
+  <section class="note" id="how">
+    <h2>How this works</h2>
+    <p><b>Signal engine.</b> The same daily rules as the desktop tool, ported to JavaScript and run entirely in this page. Long when price is above the 200-EMA, the 20-EMA is above the 50-EMA and rising over three bars, and price is above the 20-EMA; short is the mirror image. The RSI and ADX filters are disabled in the current configuration. Stop = 3.0 ATR, target = 3.0 ATR, trailing exit on the 20-EMA, time stop after 120 bars. Orders fill at the next bar's open, so the backtest never peeks at the future.</p>
+    <p><b>Data.</b> Daily bars come from Yahoo Finance (<code>GC=F</code>, <code>CL=F</code>, <code>BTC-USD</code>, <code>ETH-USD</code>), fetched through the public r.jina.ai reader because Yahoo does not send CORS headers to browsers. Live quotes come from CNBC's public quote feed (<code>@GC.1</code>, <code>@CL.1</code>, <code>BTC=</code>, <code>ETH=</code>) and refresh every minute. COMEX gold and WTI crude futures quotes run about 10 minutes behind; Bitcoin and Ethereum trade 24/7.</p>
+    <p><b>Proxies.</b> <code>GC=F</code> and <code>CL=F</code> are front-month futures standing in for spot XAU/USD and WTI/USD. Levels can differ slightly from a broker's spot or CFD feed. <code>BTC-USD</code> and <code>ETH-USD</code> are spot prices.</p>
+    <p><b>Caching and privacy.</b> No account, no cookies, no analytics. Daily bars and the last quotes are kept in this browser's local storage so a revisit is fast; nothing is sent anywhere except the data requests above.</p>
+  </section>
+
+  <section class="note" id="limits">
+    <h2>Limits and caveats</h2>
+    <ul>
+      <li><b>Signals, not advice.</b> This board is decision support, not a recommendation to buy or sell anything. Trading leveraged products can lose more than you put in &mdash; size for the loss.</li>
+      <li><b>The backtest is in-sample.</b> The rules and the four-instrument universe were chosen with hindsight on the same five years. Treat the numbers as a sanity check on the rules, not a forecast.</li>
+      <li><b>Minimum lot sizes.</b> On a $10,000 account risking 1%, the gold plan sizes about 0.003 lots (0.29 oz) and WTI about 0.009 lots. Many brokers only allow 0.01 lots, which would risk roughly $345 (3.4%) on gold and about $114 (1.1%) on WTI at a similar stop. Check your broker's minimum before trading.</li>
+      <li><b>Today's bar is still moving.</b> While a market is open, the last daily bar is the in-progress bar. The page recomputes signals every 15 minutes while open, so levels can shift during the session; the first rows on the board may change after a refresh.</li>
+      <li><b>Phone alerts are not sent by this page.</b> The companion PowerShell watcher on the user's PC sends free ntfy notifications. This site is a read-only board.</li>
+      <li><b>Third-party data.</b> r.jina.ai and CNBC are public services that can rate-limit or go down. If a refresh fails, the board keeps the last cached bars and says so; if there is no cache, it shows an error instead of stale numbers.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p><b>Signals are decision support, not advice.</b> Size for the loss.</p>
+    <p>Data: Yahoo Finance daily bars via the public r.jina.ai reader; CNBC public quotes. No API keys, no account, no tracking.</p>
+  </footer>
+</div>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
