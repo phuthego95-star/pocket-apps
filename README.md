@@ -43,14 +43,15 @@ come for free. Rename the site under Site settings if you want a nicer URL.
 Create a project, upload the folder (direct upload) or connect a git repo.
 `_headers` is honoured.
 
-**GitHub Pages**
-Push this repo, then Settings → Pages → deploy from the branch root. HTTPS is
-automatic on `*.github.io`. GitHub Pages ignores `_headers`; that only affects
-cache hints, not behaviour.
+**GitHub Pages** — the live copy uses this. The repo
+`phuthego95-star/pocket-apps` deploys from `main` at the branch root via
+Settings → Pages; every push to `main` redeploys. HTTPS is automatic on
+`*.github.io`. `.nojekyll` makes Pages serve the files as-is. GitHub Pages
+ignores `_headers`; that only affects cache hints, not behaviour.
 
 **Vercel** — import the repo, framework preset "Other", no build command.
 
-The live copy of this site is https://pocket-apps.netlify.app/.
+The live copy of this site is https://phuthego95-star.github.io/pocket-apps/.
 
 ### Custom domain
 
