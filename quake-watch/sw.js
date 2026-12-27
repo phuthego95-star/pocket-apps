@@ -1,21 +1,20 @@
-/* Air Brief — service worker.
+/* Quake Watch - service worker.
  *
- * Precache the shell so the last brief opens offline. Cross-origin API calls
- * are not intercepted; the app keeps its own 20-minute brief cache in
- * localStorage, and a stale brief is shown with its timestamp rather than
- * being passed off as current.
+ * Precache the shell so the last feed opens offline. Cross-origin API calls
+ * (USGS, zippopotam.us) are not intercepted; the app keeps its own short feed
+ * cache in localStorage, and a stale feed is shown with its timestamp rather
+ * than being passed off as current.
  */
 
-var SHELL_CACHE = "airbrief-shell-v3";
-var RUNTIME_CACHE = "airbrief-runtime-v3";
-var CACHE_PREFIX = "airbrief-";
+var SHELL_CACHE = "quakewatch-shell-v1";
+var RUNTIME_CACHE = "quakewatch-runtime-v1";
+var CACHE_PREFIX = "quakewatch-";
 var MAX_RUNTIME_ENTRIES = 40;
 
 var SHELL = [
   "./",
   "./index.html",
   "./css/styles.css",
-  "./js/aqi.js",
   "./js/api.js",
   "./js/app.js",
   "./manifest.webmanifest",

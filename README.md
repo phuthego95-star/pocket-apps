@@ -10,7 +10,7 @@ is its own installable PWA with a service worker.
 | `/recall-radar/` | Recall Radar — cars, food, drugs, devices | NHTSA + openFDA |
 | `/drug-lens/` | Drug Lens — FDA drug labels | openFDA |
 | `/supplement-check/` | Supplement Check — Supplement Facts reader | none (local knowledge base) |
-| `/air-brief/` | Air Brief — outdoor verdict for a ZIP | Open-Meteo |
+| `/quake-watch/` | Quake Watch — recent earthquakes near you | USGS feeds + zippopotam.us |
 | `/fx-signals/` | FX Signal Desk — gold, Bitcoin, Ethereum and WTI crude signal board | Yahoo Finance daily bars (via r.jina.ai) + CNBC quotes |
 
 The root `index.html` is a landing page that links to all six.
@@ -96,6 +96,28 @@ phone or PC.
   used after a failed refresh, it says that too.
 - There are no API keys and no backend of ours. The page does not send alerts;
   phone notifications stay with the desktop watcher.
+
+## About Quake Watch
+
+`quake-watch/` lists recent earthquakes from the USGS real-time GeoJSON summary
+feeds (magnitude 2.5+ for the past day and the past week, about 33 and 357
+events at the time of writing). Enter a US ZIP code or share your device
+location to see straight-line distance and compass direction to each event;
+without a place it still lists the worldwide feed by strength or time.
+
+- ZIP codes resolve through zippopotam.us, with 32 common ZIP centroids built in
+  so those still work when the lookup is unreachable. Distances are
+  straight-line from a ZIP centroid, not travel distance.
+- The feed is cached in `localStorage` for two minutes and refreshed in the
+  background when stale. An older saved copy is shown for up to seven days,
+  with a banner, if a refresh fails or the device is offline. With no saved copy
+  and no connection the app says so and offers Try again.
+- It is a reading aid, not an early-warning, alert or prediction service. USGS
+  feeds can lag or be revised and omit many smaller quakes. Tsunami flags come
+  from USGS metadata and are not official warnings; check tsunami.gov.
+- The service worker precaches the app shell (`quakewatch-shell-v1`) and keeps
+  feed responses in `quakewatch-runtime-v1`. Only its own `quakewatch-` caches
+  are cleared on activation.
 
 ## Limits
 

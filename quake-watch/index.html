@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9e3a1b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quake Watch">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Quake Watch &mdash; recent earthquakes near you</title>
+<meta name="description" content="Recent earthquakes from USGS, sorted by distance from your ZIP or location: magnitude, depth, local time and felt reports. Runs in your browser, no account or API key.">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239e3a1b'/%3E%3Cpath d='M4 16h5.4l2.3-5.8 3.5 11.6 2.8-8.4 1.8 2.6H28' fill='none' stroke='%23f8f6f1' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand" href="#/" aria-label="Quake Watch home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M2.5 16h6.2l2.5-6.6 3.9 13.2 3.1-9.6 2.1 3h9.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>Quake<em>Watch</em></span>
+  </a>
+  <nav class="head-tools" aria-label="Main">
+    <a class="link-quiet" href="#/about">How this works</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============================== HOME ============================== -->
+  <section id="view-home">
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">USGS earthquakes &middot; past day and week</p>
+        <h1>Recent earthquakes, from where you stand.</h1>
+        <p class="lede">
+          Enter a ZIP code or use your location to see how far away each earthquake was, how big
+          it was and how deep it struck &mdash; or just browse what shook the world. No account,
+          no API key, no tracking.
+        </p>
+      </div>
+
+      <section class="card location-card" id="location-card" aria-label="Location">
+        <div class="location-summary" id="location-summary" hidden>
+          <div class="loc-place">
+            <span class="loc-kicker">Distances from</span>
+            <span class="loc-label" id="place-label"></span>
+            <span class="loc-note small muted" id="loc-note"></span>
+          </div>
+          <div class="loc-actions">
+            <button class="btn btn-ghost btn-small" type="button" id="refresh-btn">Refresh</button>
+            <button class="btn btn-ghost btn-small" type="button" id="change-btn">Change location</button>
+          </div>
+        </div>
+
+        <form class="zip-form" id="zip-form" autocomplete="off" novalidate>
+          <label class="field" for="zip-input">
+            <span class="field-label">US ZIP code</span>
+            <input id="zip-input" name="zip" type="text" inputmode="numeric" autocomplete="postal-code"
+                   maxlength="10" placeholder="90210" aria-describedby="loc-error">
+          </label>
+          <button class="btn" type="submit" id="zip-submit">Set location</button>
+          <button class="btn btn-ghost" type="button" id="geo-btn">Use my location</button>
+          <button class="linkish" type="button" id="clear-place-btn" hidden>Clear location</button>
+        </form>
+        <p class="field-error" id="loc-error" role="alert" hidden></p>
+        <p class="hint small loc-hint" id="loc-hint">
+          ZIP lookup by zippopotam.us. Skip it and you still get the worldwide feed. Your location is
+          remembered on this device only. <a href="#/about">How distances work</a>.
+        </p>
+      </section>
+
+      <section class="card controls-card" aria-label="Feed filters">
+        <div class="control-group" role="group" aria-label="Time window">
+          <span class="control-label">Window</span>
+          <div class="seg">
+            <button type="button" class="seg-btn" data-window="day" aria-pressed="true">Past day</button>
+            <button type="button" class="seg-btn" data-window="week" aria-pressed="false">Past week</button>
+          </div>
+        </div>
+        <div class="control-group" role="group" aria-label="Distance from you" id="radius-group" hidden>
+          <span class="control-label">Radius</span>
+          <div class="seg">
+            <button type="button" class="seg-btn" data-radius="any" aria-pressed="true">Anywhere</button>
+            <button type="button" class="seg-btn" data-radius="500" aria-pressed="false">500 km</button>
+            <button type="button" class="seg-btn" data-radius="1000" aria-pressed="false">1,000 km</button>
+            <button type="button" class="seg-btn" data-radius="2500" aria-pressed="false">2,500 km</button>
+          </div>
+        </div>
+        <div class="control-group" role="group" aria-label="Minimum magnitude">
+          <span class="control-label">Minimum size</span>
+          <div class="seg">
+            <button type="button" class="seg-btn" data-minmag="any" aria-pressed="true">Any</button>
+            <button type="button" class="seg-btn" data-minmag="3" aria-pressed="false">M3+</button>
+            <button type="button" class="seg-btn" data-minmag="4.5" aria-pressed="false">M4.5+</button>
+            <button type="button" class="seg-btn" data-minmag="5" aria-pressed="false">M5+</button>
+          </div>
+        </div>
+        <div class="control-group" role="group" aria-label="Sort order">
+          <span class="control-label">Sort</span>
+          <div class="seg">
+            <button type="button" class="seg-btn" data-sort="nearest" aria-pressed="false" hidden>Nearest</button>
+            <button type="button" class="seg-btn" data-sort="strongest" aria-pressed="true">Strongest</button>
+            <button type="button" class="seg-btn" data-sort="newest" aria-pressed="false">Newest</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="results-root">
+        <div id="stale-root"></div>
+        <section class="card summary-card" id="summary-card" aria-label="Summary" hidden>
+          <p class="summary-lead" id="result-lead" aria-live="polite"></p>
+          <div class="stats" id="stats" aria-label="Key numbers"></div>
+          <div class="status-row">
+            <p class="feed-status small muted" id="feed-status"></p>
+            <button class="btn btn-ghost btn-small" type="button" id="feed-refresh-btn">Refresh</button>
+          </div>
+        </section>
+        <div id="list-root"></div>
+      </div>
+
+      <p class="callout small safety-note" id="safety-note">
+        <strong>Not an alert service.</strong> USGS feeds can lag or be revised. If you feel shaking,
+        Drop, Cover and Hold On. For official tsunami warnings check
+        <a href="https://tsunami.gov/" rel="noopener" target="_blank">tsunami.gov</a> and local officials.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================== ABOUT ============================== -->
+  <section id="view-about" hidden>
+    <div class="wrap about">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> How this works</div>
+      <h1 class="page-title">What the ground did, and how far it was from you</h1>
+      <p class="lede">
+        Quake Watch reads the U.S. Geological Survey's real-time earthquake feeds and puts each event
+        in order of distance from your ZIP code or device location. It also works without a location:
+        you get the same feed sorted by strength or time.
+      </p>
+
+      <h2>How to read the list</h2>
+      <p>
+        Every card is one earthquake from the USGS feed. The magnitude badge shows the event's
+        magnitude and its conventional class. The place name is USGS's description of the epicentre.
+        The chips show how far it was from you, how deep it was, and whether USGS has extra flags
+        for that event.
+      </p>
+      <ul class="tight">
+        <li><b>Distance.</b> A straight-line great-circle distance from your place to the epicentre,
+          in kilometres. The compass point is the initial direction from you. It is not a driving
+          distance. A ZIP code uses the ZIP centroid, so treat distances as approximate to a few
+          kilometres.</li>
+        <li><b>Time.</b> Your device's local time, with how long ago it happened. The origin time
+          comes from USGS in UTC. The feed is refreshed by USGS about once a minute; this app does
+          not need to poll that often and caches a response for two minutes.</li>
+        <li><b>Depth.</b> Kilometres below the surface. For the same magnitude, deeper earthquakes
+          usually shake a wider area less intensely; shallow ones can be felt strongly close by.</li>
+        <li><b>Magnitude.</b> One number per earthquake, not a measure of what you felt. Magnitude
+          scales are logarithmic, so each whole step is about 32 times more energy. USGS may revise
+          magnitude or depth after review, and the feed shows the latest values it has.</li>
+        <li><b>Felt reports.</b> The number of public "Did You Feel It?" reports USGS has received.
+          A blank means none yet, not that nobody felt it.</li>
+        <li><b>PAGER alert.</b> When USGS has issued one, a coloured chip shows its PAGER alert level
+          (green, yellow, orange or red). PAGER estimates likely economic losses and fatalities; it
+          is not a warning for your location.</li>
+        <li><b>Tsunami flag.</b> USGS sets this flag for some events in regions where a tsunami is
+          possible. It is <b>not</b> a tsunami warning for your coast. Official warnings come from
+          <a href="https://tsunami.gov/" rel="noopener" target="_blank">tsunami.gov</a> and local
+          emergency officials.</li>
+      </ul>
+
+      <h2>Magnitude classes</h2>
+      <div class="table-wrap">
+        <table class="class-table">
+          <thead><tr><th>Class</th><th>Magnitude</th><th>What it usually means</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mag-pill mag--micro">Micro</span></td><td>Under 3.0</td><td>Usually not felt; recorded by instruments.</td></tr>
+            <tr><td><span class="mag-pill mag--minor">Minor</span></td><td>3.0 &ndash; 3.9</td><td>Often felt near the epicentre; rarely causes damage.</td></tr>
+            <tr><td><span class="mag-pill mag--light">Light</span></td><td>4.0 &ndash; 4.9</td><td>Noticeable indoors, objects rattle; little damage.</td></tr>
+            <tr><td><span class="mag-pill mag--moderate">Moderate</span></td><td>5.0 &ndash; 5.9</td><td>Felt widely; damage possible near the epicentre, especially to weak buildings.</td></tr>
+            <tr><td><span class="mag-pill mag--strong">Strong</span></td><td>6.0 &ndash; 6.9</td><td>Serious damage possible in populated areas near the epicentre.</td></tr>
+            <tr><td><span class="mag-pill mag--major">Major</span></td><td>7.0 &ndash; 7.9</td><td>Widespread serious damage possible.</td></tr>
+            <tr><td><span class="mag-pill mag--great">Great</span></td><td>8.0 or higher</td><td>Can cause devastating damage over large areas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">
+        These are conventional magnitude classes and a rough guide only. What you feel depends on
+        distance, depth, the ground under you and the building you are in &mdash; not magnitude alone.
+      </p>
+
+      <h2>Where the data comes from</h2>
+      <ul class="tight">
+        <li><a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" rel="noopener" target="_blank">USGS real-time GeoJSON feeds</a>:
+          Magnitude 2.5+ earthquakes for the past day and the past 7 days. USGS says these feeds
+          update every minute. Each card links to the event's page on
+          <a href="https://earthquake.usgs.gov/earthquakes/map/" rel="noopener" target="_blank">USGS Latest Earthquakes</a>.</li>
+        <li><a href="https://zippopotam.us/" rel="noopener" target="_blank">zippopotam.us</a> for US ZIP code to place
+          and coordinates. A small built-in list of 32 major ZIPs keeps common places working if
+          that service is unavailable. "Use my location" uses your browser's location directly;
+          this app does not reverse-geocode it, so it is labelled "Your location" and shows rounded
+          coordinates.</li>
+        <li>Distance is calculated on this device with the haversine formula (mean Earth radius
+          6,371 km). No location is sent to USGS or zippopotam.us; only the ZIP code goes to
+          zippopotam.us.</li>
+      </ul>
+      <p class="small muted">
+        Feeds are cached on this device for two minutes. A saved copy older than that is shown
+        immediately while a fresh one loads, and is labelled with its time. If a refresh fails, the
+        saved copy stays on screen with a "could not refresh" note; copies older than seven days
+        are ignored. If nothing is cached and the feed cannot be reached, the app says so instead
+        of inventing data.
+      </p>
+
+      <h2>What this app cannot do</h2>
+      <ul class="tight">
+        <li><b>It is not an early warning system.</b> It does not predict earthquakes, send alerts or
+          push notifications, and it cannot outrun shaking. Official alerts come from local emergency
+          authorities and, for tsunamis, from tsunami.gov.</li>
+        <li><b>It only sees M2.5+ earthquakes.</b> USGS's M2.5+ feeds reliably list larger events
+          worldwide, but many smaller quakes are missing, especially outside the United States.
+          A light shake you felt may not appear. Local seismic networks often have more detail.</li>
+        <li><b>It is not a damage estimate.</b> Distance from a ZIP centroid and magnitude cannot tell
+          you what happened on a particular street. USGS's PAGER and ShakeMap pages, and local
+          officials, are the places to check.</li>
+        <li><b>It is not a tsunami warning service.</b> A tsunami flag on a card is a hint to check
+          official sources, nothing more.</li>
+        <li><b>Feed coverage can have gaps.</b> USGS may be slow to update, revise an event or be
+          unreachable. If the numbers matter for a decision, check USGS directly.</li>
+      </ul>
+
+      <p class="callout warn">
+        <strong>If you feel shaking: Drop, Cover and Hold On.</strong> Indoors, drop to your hands
+        and knees, take cover under a sturdy table or desk, and hold on until the shaking stops.
+        Outdoors, move away from buildings, trees, poles and wires. Near the coast, after shaking
+        move to higher ground and stay there until officials say it is safe. Follow local emergency
+        officials; Quake Watch is a reading aid, not emergency advice.
+      </p>
+
+      <h2>Privacy and offline</h2>
+      <p>
+        No account, no analytics, no tracking, no cookies, no API key. The app talks only to
+        earthquake.usgs.gov and zippopotam.us (when you look up a ZIP). Your last place, ZIP lookup
+        cache and saved feeds live in this browser's <code>localStorage</code>. The app shell is
+        precached by a service worker, so the last saved feed opens offline.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>Earthquake data from the USGS. ZIP lookup by zippopotam.us. Runs on this device; no accounts, no tracking.</p>
+    <p class="small">A reading aid, not an alert service or emergency advice. In an emergency, follow local officials.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
