@@ -1,6 +1,6 @@
 # Pocket Apps
 
-One static site containing six small browser apps. No build step, no backend, no
+One static site containing nine small browser apps. No build step, no backend, no
 accounts, no tracking. Everything is plain HTML, CSS and JavaScript, and each app
 is its own installable PWA with a service worker.
 
@@ -12,8 +12,11 @@ is its own installable PWA with a service worker.
 | `/supplement-check/` | Supplement Check — Supplement Facts reader | none (local knowledge base) |
 | `/quake-watch/` | Quake Watch — recent earthquakes near you | USGS feeds + zippopotam.us |
 | `/fx-signals/` | FX Signal Desk — gold, Bitcoin, Ethereum and WTI crude signal board | Yahoo Finance daily bars (via r.jina.ai) + CNBC quotes |
+| `/rate-lens/` | Rate Lens — currency converter and 30-day trend | Frankfurter (ECB reference rates) |
+| `/holiday-planner/` | Holiday Planner — public holidays and long weekends | Nager.Date |
+| `/sun-clock/` | Sun Clock — sunrise, sunset, golden hour, twilight and moon | Open-Meteo geocoding + Zippopotam.us (sun and moon maths run on the device) |
 
-The root `index.html` is a landing page that links to all six.
+The root `index.html` is a landing page that links to all nine.
 
 ## Run it locally
 
@@ -119,12 +122,62 @@ without a place it still lists the worldwide feed by strength or time.
   feed responses in `quakewatch-runtime-v1`. Only its own `quakewatch-` caches
   are cleared on activation.
 
+## About Rate Lens
+
+`rate-lens/` converts an amount between any two of 30 currencies using the
+European Central Bank's daily reference rates served as open JSON by
+Frankfurter. It shows the direct and inverse rate, quick amount chips, a swap
+button and a 30-day sparkline with high, low and change. The daily fixing is
+not a live quote and differs from what a bank or card charges.
+
+- Latest rates are cached per base for 30 minutes and 30-day history for six
+  hours in `localStorage`; anything older than seven days is ignored and the
+  last pair and amount are remembered (`rl.prefs.v1`). With nothing cached and
+  no connection the app says so and offers Try again.
+- Cross-origin Frankfurter calls are not intercepted by the service worker.
+  The shell is precached in `ratelens-shell-v1`; only `ratelens-` caches are
+  cleared on activation.
+
+## About Holiday Planner
+
+`holiday-planner/` lists public holidays and long weekends of three days or
+more for 200+ countries from the Nager.Date API, with a countdown to the next
+holiday, summary stats, bridge-day notes and a month-by-month list. It defaults
+to the country matching the browser region (South Africa fallback).
+
+- Countries are cached for 24 hours and holidays / long weekends for 12 hours
+  in `localStorage`, with a seven-day maximum age; the last country and year
+  are remembered (`hp.prefs.v1`). If holidays load but long weekends fail, the
+  holiday list still shows and the long weekend card says so.
+- Cross-origin Nager.Date calls are not intercepted by the service worker.
+  The shell is precached in `holidayplanner-shell-v1`; only `holidayplanner-`
+  caches are cleared on activation.
+
+## About Sun Clock
+
+`sun-clock/` calculates sunrise, sunset, solar noon, day length, golden hour,
+blue hour, civil / nautical / astronomical twilight, an altitude arc and the
+moon phase on the device using the NOAA solar position equations. All times
+are shown in the device time zone, and each local day is scanned minute by
+minute so daylight-saving days (23 or 25 hours) and polar day / night are
+handled.
+
+- The only network calls are city searches through Open-Meteo geocoding and
+  US ZIP lookups through Zippopotam.us; no sun, twilight or moon data is
+  downloaded. A searched place in another time zone is still shown on the
+  device clock, so its sunrise or sunset may land on an unusual clock time.
+- The chosen place and 12/24-hour choice are saved in `sc.prefs.v1`. The shell
+  is precached in `sunclock-shell-v1`; only `sunclock-` caches are cleared on
+  activation. Hills, buildings, weather and altitude can shift visible sunrise
+  and sunset by several minutes, and moon dates are approximate (mean lunar
+  cycle) - not for tides or religious calendars.
+
 ## Limits
 
-- The apps are reading aids, not medical, legal or financial advice. Each app
-  says so in its own copy and on its About page where it has one. The FX board
-  is decision support, not advice; leveraged trading can lose more than you put
-  in.
+- The apps are reading aids, not medical, legal, financial or travel advice.
+  Each app says so in its own copy and on its About page where it has one. The
+  FX board is decision support, not advice; leveraged trading can lose more
+  than you put in.
 - FX Signal Desk uses COMEX gold (`GC=F`) and NYMEX WTI (`CL=F`) front-month
   futures as proxies for spot XAU/USD and WTI/USD, and spot `BTC-USD`/`ETH-USD`
   for crypto. Futures levels can differ slightly from a broker's CFD feed, and
@@ -138,6 +191,9 @@ without a place it still lists the worldwide feed by strength or time.
 - Data comes from public APIs with their own coverage and freshness. Open Food
   Facts coverage varies by country; openFDA is US-only; NHTSA campaigns are
   model-wide, not VIN-level. r.jina.ai and CNBC can rate-limit or go down.
+  ECB reference rates are daily fixings, not live quotes; Nager.Date holiday
+  coverage and regional rules vary by country; Open-Meteo geocoding and
+  Zippopotam.us need a connection and Sun Clock keeps its last place offline.
 - openFDA allows about 1,000 requests per IP per day. Recall Radar and Drug Lens
   count and cap their own usage below that.
 - Saved state lives in `localStorage` on the device. Clearing site data clears it.

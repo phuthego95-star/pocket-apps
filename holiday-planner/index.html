@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4d6b1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Holiday Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Holiday Planner &mdash; public holidays and long weekends</title>
+<meta name="description" content="Public holidays and long weekends for 200+ countries, grouped by month with bridge days and countdowns. Runs in your browser, no account or API key.">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234d6b1f'/%3E%3Cg fill='none' stroke='%23f8f6f1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='8' width='20' height='17' rx='3'/%3E%3Cpath d='M6 13.5h20M12 5.5v5M20 5.5v5'/%3E%3C/g%3E%3Ccircle cx='16' cy='19.5' r='2.2' fill='%23f8f6f1'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand" href="#/" aria-label="Holiday Planner home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="7.5" width="22" height="19" rx="3.2"/>
+        <path d="M5 13.5h22M11 4.5v5.5M21 4.5v5.5"/>
+      </g>
+      <circle cx="16" cy="20" r="2.4" fill="currentColor"/>
+    </svg>
+    <span>Holiday<em>Planner</em></span>
+  </a>
+  <nav class="head-tools" aria-label="Main">
+    <a class="link-quiet" href="#/about">How this works</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============================== HOME ============================== -->
+  <section id="view-home">
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">Public holidays &amp; long weekends</p>
+        <h1>Plan around the days the country stops.</h1>
+        <p class="lede">
+          Pick a country and a year to see its public holidays month by month, the long weekends
+          they add up to, any bridge day you would need to take, and how many days away the next
+          one is. No account, no API key, no tracking.
+        </p>
+      </div>
+
+      <section class="card pick-card" aria-label="Choose a country and year">
+        <div id="stale-root"></div>
+
+        <div class="pick-row">
+          <label class="field field-country" for="country-select">
+            <span class="field-label">Country</span>
+            <select id="country-select" name="country"></select>
+          </label>
+          <div class="field field-year">
+            <span class="field-label" id="year-label">Year</span>
+            <div class="seg year-seg" id="year-seg" role="group" aria-labelledby="year-label"></div>
+          </div>
+        </div>
+
+        <div class="status-row">
+          <p class="feed-status small muted" id="data-status"></p>
+          <button class="btn btn-ghost btn-small" type="button" id="refresh-btn">Refresh</button>
+        </div>
+      </section>
+
+      <div id="banner-root"></div>
+
+      <section class="card stats-card" id="stats-card" aria-label="Summary" hidden>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="card lw-card" id="lw-card" aria-label="Long weekends" hidden>
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="lw-title">Long weekends</h2>
+            <p class="small muted card-sub">Breaks of three days or more around public holidays and weekends</p>
+          </div>
+        </div>
+        <div id="lw-body"></div>
+      </section>
+
+      <section class="card list-card" id="list-card" aria-label="Public holidays" hidden>
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="list-title">Public holidays</h2>
+            <p class="small muted card-sub" id="list-sub">Grouped by month</p>
+          </div>
+        </div>
+        <div id="holiday-list"></div>
+      </section>
+
+      <div id="main-state"></div>
+
+      <p class="callout small limits-note">
+        <strong>Public holidays, not a legal calendar.</strong> National lists come from
+        Nager.Date and cover nationally recognised public holidays. Regional and local days,
+        company shutdowns and school terms are not included. Check with your employer or the
+        official gazette before booking anything. <a href="#/about">How this works</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================== ABOUT ============================== -->
+  <section id="view-about" hidden>
+    <div class="wrap about">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> How this works</div>
+      <h1 class="page-title">What counts as a holiday here, and what does not</h1>
+      <p class="lede">
+        Holiday Planner shows the public holidays that Nager.Date, an open public-holiday
+        database, lists for each country. It adds up the long weekends those days create and
+        points out any bridge day that would turn one into a longer break. It is a planning aid,
+        not an official calendar.
+      </p>
+
+      <h2>How to read a country</h2>
+      <ul class="tight">
+        <li><b>National public holidays.</b> Days marked as public holidays for the whole country.
+          Each card shows the local name first and the English name underneath when the two
+          differ. Chips show the type (Public, Bank, Optional, Observance, School and so on), whether
+          the day applies nationwide (<em>Global</em>) or only in some areas, and the names of
+          those areas (counties, states, cantons) when the source lists them.</li>
+        <li><b>The next holiday banner.</b> For the current year it counts the days from today to
+          the next public holiday. On the last days of a year the banner looks into the next year
+          so you can still see what is coming. For a future year it names the first holiday of that
+          year. For a past year there is no banner.</li>
+        <li><b>Year selector.</b> Shows last year, this year and the next two years. Historic
+          years are useful for checking patterns; future years appear as soon as the source
+          publishes them, and if a year has not been published yet the app says so.</li>
+        <li><b>Weekday and countdown.</b> Dates are read as calendar dates in the country&rsquo;s
+          own calendar (no time zone conversion), so a holiday never shifts by a day wherever you
+          are reading this. The weekday shown is the actual day of the week for that date.</li>
+      </ul>
+
+      <h2>Long weekends and bridge days</h2>
+      <ul class="tight">
+        <li><b>A long weekend</b> is a run of three or more consecutive days off formed by a public
+          holiday landing next to a weekend, or by a holiday that already spans a weekend. The
+          list is computed by the source for the selected country and year.</li>
+        <li><b>No leave needed</b> means the break is made only of weekend days and public
+          holidays. <b>Bridge day</b> means one or more working days sit inside the break: you
+          would have to take those days as leave to get the whole run. The bridge dates are
+          listed on the card.</li>
+        <li><b>Weekend holidays.</b> A public holiday that falls on a Saturday or Sunday is
+          counted in the stats. Some countries move the day off to the following Monday and list
+          that as its own entry; others do not, and the day is simply lost. The list shows the
+          data as the source has it.</li>
+      </ul>
+
+      <h2>What this app is not</h2>
+      <ul class="tight">
+        <li><b>Not legal or HR advice.</b> Entitlement to a day off, premium pay or a substitute
+          day depends on your contract and local law. A bank holiday is not always a public
+          holiday, and a public holiday is not always a day your employer closes.</li>
+        <li><b>Not complete for every place.</b> Regional, provincial, county and municipal
+          holidays vary widely. Where the source marks a holiday as regional, the chip and the
+          area names show it; where the source only lists national days, local days will be
+          missing. Observances such as Valentine&rsquo;s Day or Mother&rsquo;s Day are not public
+          holidays and are generally not listed.</li>
+        <li><b>Not a travel guarantee.</b> Borders, embassies, banks and transport run on their
+          own calendars. Check opening hours with the business itself.</li>
+        <li><b>Not financial or tax advice.</b> Tax deadlines and financial-year holidays follow
+          their own rules.</li>
+      </ul>
+
+      <h2>Where the data comes from</h2>
+      <ul class="tight">
+        <li><a href="https://date.nager.at/" rel="noopener" target="_blank">Nager.Date</a>
+          (date.nager.at): an open, free public-holiday API with plain JSON and open CORS headers,
+          no key required. Holiday Planner uses <code>AvailableCountries</code>,
+          <code>PublicHolidays/{year}/{country}</code> and <code>LongWeekend/{year}/{country}</code>,
+          and contacts no other origin.</li>
+      </ul>
+
+      <h2>Caching and offline</h2>
+      <p>
+        The country list is cached on this device for 24 hours; holidays and long weekends for a
+        country and year are cached for 12 hours. A saved copy past its time is shown at once
+        with its fetch time while a newer copy loads in the background. If a refresh fails, the
+        saved copy stays on screen with a note. Copies older than seven days are ignored. With no
+        saved copy and no connection the app says so and offers Try again. The app shell is
+        precached by a service worker, so the last country you opened works offline.
+      </p>
+
+      <h2>Privacy</h2>
+      <p>
+        No account, no analytics, no tracking, no cookies, no API key. Your chosen country and
+        year live in this browser&rsquo;s <code>localStorage</code>. Only date.nager.at is
+        contacted, and it receives no information about you beyond the standard request.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>Holiday data: Nager.Date. Runs on this device; no accounts, no tracking.</p>
+    <p class="small">A planning aid, not a legal or HR calendar. Confirm dates with official sources.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

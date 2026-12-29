@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Holiday Planner - public holidays and long weekends",
+  "short_name": "Holiday Planner",
+  "description": "Public holidays and long weekends for 200+ countries, with bridge days and countdowns. Runs in your browser, no account or API key.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f7f4ee",
+  "theme_color": "#4d6b1f",
+  "categories": ["productivity", "travel", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b7a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rate Lens">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Rate Lens &mdash; currency converter and 30-day trend</title>
+<meta name="description" content="Convert between 30 currencies with European Central Bank reference rates. See the mid-market rate, its 30-day trend and what it is not. Runs in your browser, no account or API key.">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f6b7a'/%3E%3Cpath d='M5 11.5h21m-5.5-4.5 5.5 4.5-5.5 4.5M27 20.5H6m5.5-4.5L6 20.5l5.5 4.5' fill='none' stroke='%23f8f6f1' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand" href="#/" aria-label="Rate Lens home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M4 11.5h21m-5.5-4.5 5.5 4.5-5.5 4.5M28 20.5H7m5.5-4.5L7 20.5l5.5 4.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>Rate<em>Lens</em></span>
+  </a>
+  <nav class="head-tools" aria-label="Main">
+    <a class="link-quiet" href="#/about">How this works</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============================== HOME ============================== -->
+  <section id="view-home">
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">ECB reference rates &middot; 30 currencies</p>
+        <h1>What your money is worth, at the day&rsquo;s rate.</h1>
+        <p class="lede">
+          Convert between 30 currencies using European Central Bank reference rates, see the
+          mid-market rate and how it moved over the last 30 days. No account, no API key, no
+          tracking.
+        </p>
+      </div>
+
+      <section class="card conv-card" aria-label="Currency converter">
+        <div id="stale-root"></div>
+
+        <form class="conv-form" id="conv-form" autocomplete="off" novalidate>
+          <label class="field field-amount" for="amount-input">
+            <span class="field-label">Amount</span>
+            <input id="amount-input" name="amount" type="text" inputmode="decimal" autocomplete="off"
+                   spellcheck="false" maxlength="24" placeholder="100" aria-describedby="amount-error">
+          </label>
+          <label class="field field-ccy" for="from-select">
+            <span class="field-label">From</span>
+            <select id="from-select" name="from"></select>
+          </label>
+          <button class="swap-btn" type="button" id="swap-btn" aria-label="Swap currencies" title="Swap currencies">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 4v15m0 0-4-4m4 4 4-4M17 20V5m0 0-4 4m4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <label class="field field-ccy" for="to-select">
+            <span class="field-label">To</span>
+            <select id="to-select" name="to"></select>
+          </label>
+        </form>
+        <p class="field-error" id="amount-error" role="alert" hidden></p>
+
+        <div id="result-root">
+          <div class="result-block" id="result-block">
+            <p class="result-main" id="result-main" aria-live="polite"></p>
+            <p class="result-rate" id="result-rate"></p>
+            <div class="status-row">
+              <p class="feed-status small muted" id="rate-status"></p>
+              <button class="btn btn-ghost btn-small" type="button" id="refresh-btn">Refresh</button>
+            </div>
+          </div>
+          <div id="result-state" hidden></div>
+        </div>
+
+        <div class="quick-row" role="group" aria-label="Quick amounts">
+          <span class="control-label">Quick</span>
+          <div class="seg">
+            <button type="button" class="seg-btn" data-quick="10">10</button>
+            <button type="button" class="seg-btn" data-quick="100">100</button>
+            <button type="button" class="seg-btn" data-quick="1000">1,000</button>
+            <button type="button" class="seg-btn" data-quick="10000">10,000</button>
+          </div>
+          <span class="hint small quick-hint">Dot or comma decimals both work. Spaces are ignored.</span>
+        </div>
+      </section>
+
+      <section class="card stats-card" id="stats-card" aria-label="Rate summary" hidden>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="card trend-card" id="trend-card" aria-label="30-day trend" hidden>
+        <div class="trend-head">
+          <div>
+            <h2 class="card-title" id="trend-title">30-day trend</h2>
+            <p class="small muted trend-sub" id="trend-sub">ECB reference rate, one point per business day</p>
+          </div>
+          <button class="btn btn-ghost btn-small" type="button" id="hist-retry-btn" hidden>Retry</button>
+        </div>
+        <div id="trend-body">
+          <div class="spark-wrap" id="spark-wrap" hidden>
+            <svg id="trend-svg" class="spark" role="img" aria-labelledby="trend-title trend-desc"></svg>
+          </div>
+          <p class="small muted trend-foot" id="trend-desc"></p>
+          <div id="trend-state"></div>
+        </div>
+      </section>
+
+      <section class="card board-card" id="board-card" aria-label="Other currencies" hidden>
+        <div class="trend-head">
+          <div>
+            <h2 class="card-title" id="board-title">Other currencies</h2>
+            <p class="small muted trend-sub">Reference rates for one unit of the base currency. Tap a currency to switch the converter.</p>
+          </div>
+        </div>
+        <div class="board-grid" id="board"></div>
+      </section>
+
+      <p class="callout small limits-note">
+        <strong>Reference rates, not a quote.</strong> These are mid-market rates between banks,
+        published on business days. The rate your bank, card or exchange office gives you will
+        differ, usually by more than you expect. <a href="#/about">How this works</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================== ABOUT ============================== -->
+  <section id="view-about" hidden>
+    <div class="wrap about">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> How this works</div>
+      <h1 class="page-title">Where the number comes from, and what it leaves out</h1>
+      <p class="lede">
+        Rate Lens shows European Central Bank reference rates, the daily mid-market rates that
+        the ECB publishes for 30 currencies against the euro. They are a clean, public benchmark
+        for what one currency is worth in another &mdash; not the rate you will be offered at a
+        till or an ATM.
+      </p>
+
+      <h2>How to read the converter</h2>
+      <ul class="tight">
+        <li><b>Amount.</b> Type digits with a dot or a comma as the decimal mark: <code>1.50</code>
+          and <code>1,50</code> mean the same thing. Spaces are ignored. When a separator is followed
+          by exactly three digits (for example <code>1,500</code>) it is read as a thousands
+          separator, so avoid grouping unless you mean it.</li>
+        <li><b>The rate.</b> <code>1 USD = 17.8500 ZAR</code> means one US dollar buys 17.85 South
+          African rand at the reference rate. The line beneath shows the inverse:
+          <code>1 ZAR = 0.056022 USD</code>. Every conversion is simply
+          <code>amount &times; rate</code>, rounded for display only.</li>
+        <li><b>Rate date versus fetched time.</b> The ECB publishes reference rates once each
+          business day, around 16:00 CET, for that day. On weekends and public holidays there is no
+          new fixing, so the latest rate carries the date of the last business day &mdash; for
+          example 24 December over the Christmas holidays. The status line always shows the rate
+          date separately from when this device last fetched it.</li>
+        <li><b>Base currency.</b> The converter asks for rates with your chosen &ldquo;From&rdquo;
+          currency as the base, so cross-rates such as ZAR to JPY are worked out directly by the
+          source, not by converting through the euro twice.</li>
+      </ul>
+
+      <h2>The 30-day trend</h2>
+      <p>
+        The chart shows one observation per business day for the selected pair over the last 30
+        calendar days. The change is the last observation compared with the first observation in
+        that window, so a holiday weekend simply has fewer points, not gaps. High and low are the
+        extremes of the same window. Past movement says nothing about what a rate will do next.
+      </p>
+
+      <h2>What the rate is not</h2>
+      <ul class="tight">
+        <li><b>It is not the rate you get.</b> Banks, card networks, payment apps and bureau de
+          change buy and sell currency around the mid-market rate and add a margin, plus fixed
+          fees. A 2&ndash;4% difference from the reference rate is common. Compare the final amount
+          in the target currency, not the advertised &ldquo;no fee&rdquo; rate.</li>
+        <li><b>It is not a live market quote.</b> Reference rates are fixed once a day from trading
+          around 14:15 CET. Intraday market rates can move away from the fixing.</li>
+        <li><b>It does not cover everything.</b> The ECB publishes 30 currencies; crypto, gold,
+          and many smaller currencies are not among them. This app does not look up parallel
+          market rates.</li>
+        <li><b>It is not financial, tax or accounting advice.</b> For a contract, invoice or tax
+          return, use the rate and date your accountant, bank or tax authority requires.</li>
+      </ul>
+
+      <h2>Where the data comes from</h2>
+      <ul class="tight">
+        <li><a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" rel="noopener" target="_blank">European Central Bank euro reference rates</a>:
+          the official daily fixing for AUD, BRL, CAD, CHF, CNY, CZK, DKK, EUR, GBP, HKD, HUF, IDR,
+          ILS, INR, ISK, JPY, KRW, MXN, MYR, NOK, NZD, PHP, PLN, RON, SEK, SGD, THB, TRY, USD and
+          ZAR.</li>
+        <li><a href="https://frankfurter.dev/" rel="noopener" target="_blank">Frankfurter</a>
+          (api.frankfurter.dev) serves those rates as plain JSON with open CORS headers and no API
+          key. Rate Lens reads only from api.frankfurter.dev.</li>
+      </ul>
+
+      <h2>Caching and offline</h2>
+      <p>
+        The latest rates for a base currency are cached on this device for 30 minutes; a pair's
+        30-day history is cached for 6 hours. When a cache has expired it is shown immediately
+        with its fetch time while a fresh copy loads in the background. If a refresh fails, the
+        saved copy stays on screen with a note; copies older than seven days are ignored. With no
+        saved copy and no connection, the app says so and offers Try again. The app shell is
+        precached by a service worker, so the last saved rates open offline.
+      </p>
+
+      <h2>Privacy</h2>
+      <p>
+        No account, no analytics, no tracking, no cookies, no API key. Your last pair and amount
+        live in this browser&rsquo;s <code>localStorage</code>. Only api.frankfurter.dev is
+        contacted, and it receives no information about you beyond the standard request.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>Currency data: European Central Bank reference rates via Frankfurter. Runs on this device; no accounts, no tracking.</p>
+    <p class="small">A reading aid, not financial advice. Your bank or card will use its own rate and fees.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a5300">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sun Clock">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Sun Clock &mdash; sunrise, sunset, golden hour &amp; moon</title>
+<meta name="description" content="Sunrise, sunset, golden hour, blue hour, twilight and moon phase for any city or US ZIP code, calculated on your device. Today and tomorrow in your own time zone.">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238a5300'/%3E%3Ccircle cx='16' cy='16' r='5.4' fill='%23f8f6f1'/%3E%3Cg fill='none' stroke='%23f8f6f1' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M16 4.8v2.8M16 24.4v2.8M4.8 16h2.8M24.4 16h2.8M8.1 8.1l2 2M21.9 21.9l2 2M23.9 8.1l-2 2M10.1 21.9l-2 2'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand" href="#/" aria-label="Sun Clock home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="6" fill="currentColor"/>
+      <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M16 3.5v3.2M16 25.3v3.2M3.5 16h3.2M25.3 16h3.2M7.2 7.2l2.3 2.3M22.5 22.5l2.3 2.3M24.8 7.2l-2.3 2.3M9.5 22.5l-2.3 2.3"/>
+      </g>
+    </svg>
+    <span>Sun<em>Clock</em></span>
+  </a>
+  <nav class="head-tools" aria-label="Main">
+    <a class="link-quiet" href="#/about">How this works</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============================== HOME ============================== -->
+  <section id="view-home">
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">Sun times &middot; golden hour &middot; moon</p>
+        <h1>Where the sun is, and when the light turns.</h1>
+        <p class="lede">
+          Sunrise, sunset, solar noon, golden hour, blue hour, twilight and the moon for
+          any city or US ZIP code. Everything is calculated on this device from your clock
+          and the coordinates, so it keeps working offline once the page has loaded.
+        </p>
+      </div>
+
+      <section class="card loc-card" aria-label="Location">
+        <div class="loc-now">
+          <div class="loc-now-main">
+            <h2 class="loc-name" id="loc-name">Location</h2>
+            <p class="loc-sub small muted" id="loc-sub"></p>
+            <p class="loc-sub small muted" id="loc-tz"></p>
+          </div>
+          <div class="loc-now-actions">
+            <div class="seg" id="day-seg" role="group" aria-label="Day">
+              <button class="seg-btn" type="button" data-day="0" aria-pressed="true">Today</button>
+              <button class="seg-btn" type="button" data-day="1" aria-pressed="false">Tomorrow</button>
+            </div>
+            <div class="seg" id="fmt-seg" role="group" aria-label="Clock format">
+              <button class="seg-btn" type="button" data-hour12="0" aria-pressed="true">24h</button>
+              <button class="seg-btn" type="button" data-hour12="1" aria-pressed="false">12h</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="loc-forms">
+          <form class="search-row" id="city-form" novalidate>
+            <label class="field" for="city-input">
+              <span class="field-label">Find a city</span>
+              <input id="city-input" name="city" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="e.g. Cape Town" maxlength="80">
+            </label>
+            <button class="btn" type="submit" id="city-btn">Search</button>
+          </form>
+          <form class="search-row" id="zip-form" novalidate>
+            <label class="field" for="zip-input">
+              <span class="field-label">US ZIP code</span>
+              <input id="zip-input" name="zip" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="e.g. 90210" maxlength="10">
+            </label>
+            <button class="btn btn-ghost" type="submit" id="zip-btn">Look up</button>
+          </form>
+        </div>
+
+        <p class="form-error" id="loc-error" role="alert" hidden></p>
+        <div class="loc-results" id="loc-results" aria-live="polite"></div>
+
+        <p class="small muted loc-note">
+          All times are shown in your device time zone, even for a place in another zone.
+          Coordinates only set where the sun is in the sky; the clock is yours.
+        </p>
+      </section>
+
+      <section class="card sun-card" aria-label="Sun">
+        <div class="sun-head">
+          <div class="sun-head-main">
+            <p class="kicker" id="sun-kicker">The sun</p>
+            <h2 class="sun-headline" id="sun-headline">&nbsp;</h2>
+            <p class="sun-meta" id="sun-meta"></p>
+          </div>
+          <span class="sun-date" id="sun-date"></span>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="sun-chart" id="sun-chart"></div>
+          <div class="chart-legend" aria-hidden="true">
+            <span class="legend-item"><span class="swatch" style="background:#fbf1de"></span>Daylight</span>
+            <span class="legend-item"><span class="swatch" style="background:#f7d79c"></span>Golden hour</span>
+            <span class="legend-item"><span class="swatch" style="background:#d9e0ee"></span>Blue hour</span>
+            <span class="legend-item"><span class="swatch" style="background:#e7dcd2"></span>Twilight</span>
+            <span class="legend-item"><span class="swatch" style="background:#d9d2c8"></span>Night</span>
+          </div>
+        </div>
+
+        <div class="sun-stats" id="sun-stats"></div>
+      </section>
+
+      <div class="two-col">
+        <section class="card" aria-label="Golden hour, blue hour and twilight">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Golden hour, blue hour &amp; twilight</h2>
+              <p class="small muted card-sub">The place&rsquo;s morning and evening, shown on your clock</p>
+            </div>
+          </div>
+          <div id="light-body"></div>
+        </section>
+
+        <section class="card" aria-label="Moon">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Moon</h2>
+              <p class="small muted card-sub">Phase and illumination</p>
+            </div>
+          </div>
+          <div class="moon-main">
+            <div class="moon-art" id="moon-art"></div>
+            <div class="moon-main-text">
+              <h3 class="moon-name" id="moon-name">&nbsp;</h3>
+              <p class="moon-illum" id="moon-illum"></p>
+              <p class="small muted moon-age" id="moon-age"></p>
+            </div>
+          </div>
+          <div class="moon-bar" aria-hidden="true"><span id="moon-bar-fill" style="width:0%"></span></div>
+          <div class="moon-next">
+            <div class="next-item">
+              <span class="stat-label">Next new moon</span>
+              <span class="next-date" id="moon-new">&mdash;</span>
+            </div>
+            <div class="next-item">
+              <span class="stat-label">Next full moon</span>
+              <span class="next-date" id="moon-full">&mdash;</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <p class="callout small limits-note">
+        <strong>Calculated, not fetched.</strong> Sun and moon times come from standard solar
+        equations using this device&rsquo;s clock and the place&rsquo;s coordinates. Hills,
+        tall buildings, weather and height above sea level can shift the visible sunrise and
+        sunset by several minutes. The moon dates are approximate. <a href="#/about">How this works</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================== ABOUT ============================== -->
+  <section id="view-about" hidden>
+    <div class="wrap about">
+      <div class="crumb"><a href="#/">Home</a> <span aria-hidden="true">/</span> How this works</div>
+      <h1 class="page-title">Where these times come from, and where they can be off</h1>
+      <p class="lede">
+        Sun Clock does the astronomy on your device with the standard NOAA solar position
+        equations. The only things it fetches are place names: a city search through Open-Meteo
+        and US ZIP codes through Zippopotam.us. No sun, twilight or moon data is downloaded.
+      </p>
+
+      <h2>How to read the sun card</h2>
+      <ul class="tight">
+        <li><b>Headline.</b> For today it is the next sun event (for example
+          <em>Sunset in 4 h 12 m</em>), counted live from your clock. For tomorrow it gives the
+          sunrise and sunset times. Polar day and polar night are named as such.</li>
+        <li><b>Altitude arc.</b> The curve is the sun&rsquo;s height above the horizon through
+          the day, worked out every ten minutes and coloured by light phase. The dashed line on
+          today&rsquo;s view marks now. The area under 0&deg; is below the horizon.</li>
+        <li><b>Sunrise and sunset</b> are when the top of the sun crosses the horizon, allowing
+          for average refraction: the maths uses a solar altitude of &minus;0.833&deg;.</li>
+        <li><b>Solar noon</b> is when the sun is highest, halfway between rise and set in solar
+          time; the figure beside it is how high it gets at that moment.</li>
+        <li><b>Day length</b> is the time from that day&rsquo;s sunrise to the next sunset. The
+          note compares it with yesterday, so you can see the days lengthening or shortening.</li>
+      </ul>
+
+      <h2>Light phases</h2>
+      <ul class="tight">
+        <li><b>Golden hour</b> is when the sun sits between &minus;4&deg; and +6&deg;: warm light
+          just after sunrise and just before sunset, with a short golden glow before the sun
+          appears and after it sets. The card times the morning and evening windows separately.</li>
+        <li><b>Blue hour</b> is the cooler window between civil dawn and the start of golden
+          hour in the morning (&minus;6&deg; to &minus;4&deg;), and between the end of golden hour
+          and civil dusk in the evening.</li>
+        <li><b>Twilight</b> is split the usual way: civil (sun 0&deg; to &minus;6&deg;),
+          nautical (&minus;6&deg; to &minus;12&deg;) and astronomical (&minus;12&deg; to
+          &minus;18&deg;). The table lists dawn and dusk for each stage.</li>
+        <li><b>First light and last light</b> are civil dawn and civil dusk, the start and end
+          of visible twilight. In high latitudes where the sun stays between &minus;4&deg; and
+          +6&deg; all day, the card shows that window as soft light.</li>
+      </ul>
+
+      <h2>The moon</h2>
+      <ul class="tight">
+        <li><b>Phase and illumination</b> use a simple mean lunar cycle of 29.53 days counted from
+          a known new moon. That is good enough to see the phase, the rough age in days and how
+          much of the disc is lit.</li>
+        <li><b>Next new and full moon</b> are the next points in that mean cycle. The real
+          moon&rsquo;s orbit is not circular, so these can be off by several hours (occasionally
+          most of a day). Use an almanac or observatory table if you need exact instants, and
+          do not use this for tides or religious calendars.</li>
+      </ul>
+
+      <h2>Time zones and daylight saving</h2>
+      <ul class="tight">
+        <li><b>Your clock, not the place&rsquo;s clock.</b> Every time on screen is in this
+          device&rsquo;s time zone. If you look up Tokyo from Johannesburg, the sun times are
+          still shown in Johannesburg time, using Tokyo&rsquo;s coordinates.</li>
+        <li><b>Far-away places.</b> If a place is many hours from your time zone, its sunrise
+          can fall in your afternoon or evening and its sunset after your midnight. Morning
+          and Evening in the light card always mean the place&rsquo;s own morning and evening;
+          only the clock times follow your zone, so a sunset may appear earlier on the clock
+          than a sunrise. Day length still measures the daylight that follows that
+          day&rsquo;s sunrise.</li>
+        <li><b>Daylight saving.</b> The day is scanned minute by minute between local midnight
+          and the next local midnight, so a 23-hour or 25-hour clock-change day is handled
+          correctly and sunrise, sunset and golden hour land on the right clock times.</li>
+        <li><b>Polar seasons.</b> When the sun does not cross the horizon the card says so
+          rather than showing a made-up time.</li>
+      </ul>
+
+      <h2>What this app is not</h2>
+      <ul class="tight">
+        <li><b>Not a horizon forecast.</b> Mountains, buildings, trees and local weather can hide
+          the sun and shorten the day by many minutes at sunrise and sunset. The calculation
+          assumes a flat sea-level horizon and average refraction.</li>
+        <li><b>Not survey grade.</b> Coordinates are rounded to the place, not your exact spot,
+          and the equations are accurate to about a minute or better for most places, not to
+          the second.</li>
+        <li><b>Not a religious or navigational calendar.</b> Prayer times, fasting times, tides
+          and navigation need local authority tables and proper almanacs.</li>
+      </ul>
+
+      <h2>Where the places come from</h2>
+      <ul class="tight">
+        <li><a href="https://open-meteo.com/en/docs/geocoding-api" rel="noopener" target="_blank">Open-Meteo
+          Geocoding</a> (geocoding-api.open-meteo.com) finds cities and towns by name. Free, no key,
+          open CORS. It is only contacted when you search for a city.</li>
+        <li><a href="https://zippopotam.us/" rel="noopener" target="_blank">Zippopotam.us</a>
+          (api.zippopotam.us) turns a 5-digit US ZIP code into place names and coordinates. Free,
+          no key, open CORS. It is only contacted when you look up a ZIP code.</li>
+        <li>No other origin is contacted. The page itself is static files.</li>
+      </ul>
+
+      <h2>Caching, offline and privacy</h2>
+      <p>
+        The app shell is stored by a service worker, so after the first visit the page opens
+        offline and every calculation still works. A city search or ZIP lookup needs a
+        connection; if it fails the app says why and keeps your current location. Your chosen
+        place and 12/24-hour choice live in this browser&rsquo;s <code>localStorage</code> under
+        <code>sc.prefs.v1</code>. No account, no analytics, no cookies, no API key. Place
+        searches go straight to Open-Meteo or Zippopotam.us and nowhere else.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p>Sun and moon maths: NOAA solar position equations, run on this device. Place search: Open-Meteo; US ZIP: Zippopotam.us.</p>
+    <p class="small">A planning aid for light, not a navigational or religious calendar.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

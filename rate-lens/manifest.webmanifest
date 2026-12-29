@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Rate Lens - currency converter and 30-day trend",
+  "short_name": "Rate Lens",
+  "description": "Convert between 30 currencies with European Central Bank reference rates, see the mid-market rate and how it moved over 30 days. Runs in your browser, no account or API key.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f7f4ee",
+  "theme_color": "#0f6b7a",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

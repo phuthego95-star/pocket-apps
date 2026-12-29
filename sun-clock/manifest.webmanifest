@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Sun Clock - sunrise, sunset, golden hour and moon",
+  "short_name": "Sun Clock",
+  "description": "Sunrise, sunset, golden hour, blue hour, twilight and moon phase for any city or US ZIP code, calculated on your device. Today and tomorrow in your own time zone.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f7f4ee",
+  "theme_color": "#8a5300",
+  "categories": ["utilities", "weather", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
